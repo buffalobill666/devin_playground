@@ -134,6 +134,27 @@ for it in range(1, ROWS + 1):
     x0 = XM + (lanehist[g][it - 1] + lanehist[g][it]) / 2 * LANE
     dr.ellipse([x0 - 3, ymid - 3, x0 + 3, ymid + 3], fill=COLORS[GENRES[g]])
 
+# v2: over/under — прорезаем фоновый разрыв в НЕАКТИВНОЙ нити
+# в точке пересечения; активная рисуется поверх целой.
+for it in range(1, ROWS + 1):
+    g = GENRES.index(ITERS[it])
+    ymid = TOP + (it - 0.5) * DY
+    # сосед, с которым пересекались: тот, кто менял полосу вместе с g
+    for gg in range(N):
+        if gg == g:
+            continue
+        if lanehist[gg][it] != lanehist[gg][it - 1]:
+            # соседняя нить — прорезать её в этой точке
+            ln_mid = (lanehist[gg][it - 1] + lanehist[gg][it]) / 2
+            x = XM + ln_mid * LANE
+            dr.ellipse([x - 6, ymid - 6, x + 6, ymid + 6], fill=(12, 14, 19))
+            # и дорисовать активную поверх
+            ln_a = (lanehist[g][it - 1] + lanehist[g][it]) / 2
+            xa = XM + ln_a * LANE
+            dr.ellipse([xa - 2.5, ymid - 2.5, xa + 2.5, ymid + 2.5],
+                       fill=COLORS[GENRES[g]])
+            break
+
 img.save('draws/braid.png')
 print('written draws/braid.png')
 counts = {}
