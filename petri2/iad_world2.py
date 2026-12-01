@@ -120,6 +120,10 @@ class IadWorld2(World):
         third = self.size // 3
         mid = [c for c in alive if third <= c.x < 2 * third]
         base["mid_share"] = round(len(mid) / len(alive), 3)
+        westn = sum(1 for c in alive if c.x < third)
+        eastn = sum(1 for c in alive if c.x >= 2 * third)
+        base["west_share"] = round(westn / len(alive), 3)
+        base["east_share"] = round(eastn / len(alive), 3)
         # spec_index: насколько клетка качает преимущественно один канал
         def spec(c):
             if not c.harvests:
@@ -141,7 +145,8 @@ if __name__ == "__main__":
     out = open(f"runs/iad2-s{seed}.csv", "w")
     keys = ("tick", "alive", "mean_genes", "max_genes", "harvesters",
             "reproducers", "degenerate", "west_aff", "east_aff",
-            "silenced", "total_genes", "mid_share", "mean_spec")
+            "silenced", "total_genes", "mid_share", "mean_spec",
+            "west_share", "east_share")
     out.write(",".join(keys) + "\n")
     w = IadWorld2(seed=seed)
     w.seed_founders(6)
