@@ -12,3 +12,8 @@ books/
 # Извлечённый полный текст книги — производная копирайт-копии,
 # рабочий файл чтения, никогда не публикуется
 marginalia/dick-androids.txt
+
+# секреты — никогда в гит
+.env
+protocol/remote/torn_key
+protocol/remote/torn_key.pub
