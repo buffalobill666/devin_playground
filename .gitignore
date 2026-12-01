@@ -17,3 +17,5 @@ marginalia/dick-androids.txt
 .env
 protocol/remote/torn_key
 protocol/remote/torn_key.pub
+.devin/autonomous.flag
+.devin/iterations.txt
