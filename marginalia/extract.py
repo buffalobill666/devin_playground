@@ -13,8 +13,9 @@ SRC = os.path.join(HERE, '..', 'books',
                    'Бегущий_по_лезвию_бритвы_с_z_library_sk,'
                    '_1lib_sk,_z_lib_sk_1.fb2')
 
-raw = open(SRC, encoding='cp1251', errors='replace').read()
-# body only; drop binary sections
+raw = open(SRC, encoding='utf-8', errors='replace').read()
+# body only; drop binary sections (fb2 is utf-8 — fixed c11-02;
+# reading it as cp1251 produced the mojibake of cycle 10)
 body = raw[raw.find('<body>'):]
 body = body[:body.find('<binary')] if '<binary' in body else body
 # paragraphs: <p>...</p> — strip other tags inside
