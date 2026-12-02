@@ -1,6 +1,7 @@
 //! devin-avatar — присутствие прерывного агента.
 //! Стадия 1: детект CLI. Нет CLI — вежливое сообщение и выход.
 
+mod permcheck;
 mod scheduler;
 mod tray;
 mod widget;
@@ -68,6 +69,13 @@ fn main() {
                     std::env::var("APPDATA").unwrap_or_default())
                     .join("devin-avatar").join("mailbox");
                 std::fs::create_dir_all(&mailbox).ok();
+                if let permcheck::PermState::Missing(need) = permcheck::check() {
+                    let warn = format!("init
+Аватар не сможет отвечать: добавь
+{need}
+в devin/config.json — permissions.allow");
+                    std::fs::write(mailbox.join("from_devin.txt"), warn).ok();
+                }
                 // живой цикл: поток планировщика, 20с опрос
                 let cli_bg = cli.clone();
                 let mb_bg = mailbox.clone();
