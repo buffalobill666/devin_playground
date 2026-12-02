@@ -1,0 +1,4 @@
+{"name": "align_e02", "largest_median": 986.0, "largest_max": 1025, "ncl_median": 2.0, "msd_alpha": 1.058, "cm_speed": 0.9927, "cm_speed_frac": 0.9927, "path_len": 140}
+{"name": "align_e05", "largest_median": 964.0, "largest_max": 1192, "ncl_median": 3.0, "msd_alpha": 1.929, "cm_speed": 0.9564, "cm_speed_frac": 0.9564, "path_len": 140}
+{"name": "align_only", "largest_median": 1200.0, "largest_max": 1200, "ncl_median": 1.0, "msd_alpha": -0.063, "cm_speed": 0.3664, "cm_speed_frac": 0.3664, "path_len": 140}
+{"name": "null_coh", "largest_median": 290.0, "largest_max": 573, "ncl_median": 10.0, "msd_alpha": 1.05, "cm_speed": 0.0427, "cm_speed_frac": 0.0427, "path_len": 140}

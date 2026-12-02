@@ -1,0 +1,29 @@
+{
+ "60v30": {
+  "nA": 60,
+  "nB": 30,
+  "ncl_end": 2,
+  "s1": 62,
+  "head_med": -1.44,
+  "head_spread": 0.343,
+  "momentum_pred": -0.464
+ },
+ "30v60": {
+  "nA": 30,
+  "nB": 60,
+  "ncl_end": 2,
+  "s1": 60,
+  "head_med": -2.993,
+  "head_spread": 0.07,
+  "momentum_pred": -1.107
+ },
+ "45v45": {
+  "nA": 45,
+  "nB": 45,
+  "ncl_end": 2,
+  "s1": 47,
+  "head_med": -2.863,
+  "head_spread": 0.149,
+  "momentum_pred": -0.785
+ }
+}

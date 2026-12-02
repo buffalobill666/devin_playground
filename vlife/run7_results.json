@@ -1,0 +1,26 @@
+{
+ "gentle_v": {
+  "s_ax": 1.066,
+  "s_rad": 0.015,
+  "ncl": 2.0,
+  "b_in": 0.5,
+  "coherence": 0.985,
+  "n_s": 12
+ },
+ "diff_wc": {
+  "s_ax": -0.418,
+  "s_rad": 0.938,
+  "ncl": 1.0,
+  "b_in": 0.5,
+  "coherence": 0.984,
+  "n_s": 80
+ },
+ "same_wc": {
+  "s_ax": 0.179,
+  "s_rad": 0.05,
+  "ncl": 1.0,
+  "b_in": 0.5,
+  "coherence": 0.985,
+  "n_s": 80
+ }
+}

@@ -21,7 +21,8 @@ def min_image(d, L):
     return d - L * np.round(d / L)
 
 
-def step(px, py, th, cfg, rng, cells=None):
+def step(px, py, th, cfg, rng, cells=None, counts=None, v=None,
+         wca=None):
     L, cs = cfg['L'], cfg['r_int']
     nx = int(np.ceil(L / cs))
     if cells is None:
@@ -31,6 +32,8 @@ def step(px, py, th, cfg, rng, cells=None):
         for i in range(len(px)):
             cells.setdefault(int(cy[i]) * nx + int(cx[i]), []).append(i)
     N = len(px)
+    if counts is not None:
+        counts[:] = 0
     th_new = th.copy()
     for key, members in cells.items():
         cy0, cx0 = divmod(key, nx)
@@ -50,22 +53,66 @@ def step(px, py, th, cfg, rng, cells=None):
         align = np.zeros(len(m), complex)
         coh = np.zeros(len(m), complex)
         rep = np.zeros(len(m), complex)
+        cone = cfg.get('cone', np.pi)
         for a in range(len(m)):
-            js = cand[mask[a]]
+            sel = mask[a]
+            js = cand[sel]
+            phi_a = np.arctan2(dy[a][sel], dx[a][sel])
+            rr = np.hypot(dx[a][sel], dy[a][sel])
+            if cone < np.pi:
+                ahead = np.abs(np.angle(
+                    np.exp(1j * (phi_a - th[m[a]])))) <= cone
+                js, phi_a, rr = js[ahead], phi_a[ahead], rr[ahead]
+            if counts is not None:
+                counts[m[a]] += len(js)
             if len(js) == 0:
                 continue
             align[a] = np.exp(1j * th[js]).sum()
-            phi = np.arctan2(dy[a][mask[a]], dx[a][mask[a]])
-            near = r2[a][mask[a]] <= cfg['r_rep'] ** 2
-            coh[a] = np.exp(1j * phi[~near]).sum() if (~near).any() else 0
-            rep[a] = np.exp(1j * phi[near]).sum() if near.any() else 0
-        steer = cfg['wa'] * align + cfg['wc'] * coh - cfg['wr'] * rep
+            near = rr <= cfg['r_rep']
+            coh[a] = np.exp(1j * phi_a[~near]).sum() if (~near).any() else 0
+            rep[a] = np.exp(1j * phi_a[near]).sum() if near.any() else 0
+        wcv = cfg['wc'] if wca is None else wca[m]
+        steer = cfg['wa'] * align + wcv * coh - cfg['wr'] * rep
         ok = np.abs(steer) > 1e-9
         th_new[m[ok]] = np.angle(steer[ok])
     th_new += rng.uniform(-cfg['eta'], cfg['eta'], N)
-    px = (px + cfg['v0'] * np.cos(th_new)) % L
-    py = (py + cfg['v0'] * np.sin(th_new)) % L
+    if v is None:
+        v = cfg['v0']
+    px = (px + v * np.cos(th_new)) % L
+    py = (py + v * np.sin(th_new)) % L
     return px, py, th_new
+
+
+def turnover(px, py, th, ids, counts, cfg, rng, next_id,
+             extras=None):
+    """Particle metabolism: deaths at rate p_die; births at rate
+    p_birth, suppressed where local density >= n_cap (logistic on
+    crowding). Child inherits parent heading + jitter AND parent
+    extras (sort, v, wc...). Returns updated arrays + next_id +
+    updated extras list."""
+    L = cfg['L']
+    die = rng.random(len(px)) < cfg['p_die']
+    px, py, th, ids = px[~die], py[~die], th[~die], ids[~die]
+    counts = counts[~die]
+    if extras is not None:
+        extras = [e[~die] for e in extras]
+    can = counts < cfg['n_cap']
+    born = (rng.random(len(px)) < cfg['p_birth']) & can
+    if len(px) >= cfg.get('n_max', 600):
+        born[:] = False
+    nnew = int(born.sum())
+    if nnew:
+        cx = px[born] + rng.normal(0, 0.4, nnew)
+        cy = py[born] + rng.normal(0, 0.4, nnew)
+        cth = th[born] + rng.uniform(-0.3, 0.3, nnew)
+        px = np.concatenate([px, cx]) % L
+        py = np.concatenate([py, cy]) % L
+        th = np.concatenate([th, cth])
+        ids = np.concatenate([ids, np.arange(next_id, next_id + nnew)])
+        if extras is not None:
+            extras = [np.concatenate([e, e[born]]) for e in extras]
+        next_id += nnew
+    return px, py, th, ids, next_id, extras
 
 
 def occupancy(px, py, L, cs):
