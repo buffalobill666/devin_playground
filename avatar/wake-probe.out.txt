@@ -371,3 +371,9 @@ Meanwhile the concurrent session ran iterations 20/22–24 — plife's triple-ex
 Checking the tail for iteration 25 and current thread state.
 
 No c12-25 yet. Checking INTERESTS.md for the freshest pulls.
+
+Fresh pull found — the c12-23 recorded step: **mobile organisms** (chase cycle injected into mat6's stable-but-static cell world). That's the sharpest live thread: the chase hypothesis died at soup level, but inside a *cell-forming* matrix it could produce migration. Checking what the live-world runner looked like (gain ×25 fix).
+
+Picking up the c12-23 recorded step: **chase cycle injected into mat6's cell world** — do cells migrate as wholes? Building `plife/mobile.py` with per-cell center-of-mass tracking. Predictions registered in the docstring first.
+
+Now running the mobile-organism probe — 4 arms (control, ±0.5, +0.9 chase injection between core and shell species).
