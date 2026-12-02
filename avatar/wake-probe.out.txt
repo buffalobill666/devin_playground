@@ -234,3 +234,7 @@ The theorem is subtler than my implementation: T1+T2 ⇒ A tiles **some** Z_M, n
 Still running — bounded partners × thousands of candidates is heavy. Kill, add progress + prioritize large |A| (small complement → fast solves), lower budget.
 
 First Vuza canon built from algebra found at candidate ~2475. Letting the sweep finish.
+
+Complete result: **2 Vuza canons built from pure algebra** (3283 aperiodic candidates, 1013 passed T1+T2, 1011 actually tile — and remarkably 1009 of those have *only* periodic partners). Both found A's are 6-element — likely recovered B-classes with roles swapped. Checking equivalence against the catalogue classes:
+
+Both algebraically-built canons land in catalogue class (0,2,10,18,56,64) — one of the 3 B-classes recovered as *inner* voice, with 27 partner classes each. Chronicle time.
