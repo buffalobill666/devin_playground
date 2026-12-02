@@ -58,7 +58,11 @@ class Avatar(tk.Tk):
         self.bubble.pack(fill='x', padx=8, pady=(8, 0))
 
         # лицо
-        self.face_img = tk.PhotoImage(file=os.path.join(BASE, 'face_preview96.png'))
+        self.faces = {}
+        for name in ('open', 'half', 'closed', 'sleep'):
+            self.faces[name] = tk.PhotoImage(
+                file=os.path.join(BASE, f'face_{name}96.png'))
+        self.face_img = self.faces['open']
         self.face = tk.Label(self, image=self.face_img, bg=BG, bd=0)
         self.face.pack(pady=(8, 2))
 
@@ -81,7 +85,9 @@ class Avatar(tk.Tk):
 
         self._last_bubble = None
         self._last_status = None
+        self._anim_state = 'open'
         self.after(500, self.poll)
+        self.after(2000, self.animate)
 
     def _drag_start(self, e):
         self._dx = e.x_root - self.winfo_x()
@@ -101,6 +107,35 @@ class Avatar(tk.Tk):
         with open(os.path.join(MB, 'to_devin.txt'), 'a', encoding='utf-8') as f:
             f.write(f'[{ts}] {text}\n')
         self.entry.delete(0, 'end')
+
+    def animate(self):
+        """Живость лица: сон — тусклое кольцо; бодрость — моргание
+        каждые 2-6 секунд, полуприкрытие изредка. Машина не умеет
+        прерываться — тварь умеет."""
+        import random
+        sleeping = (self._last_status or '').startswith('сплю')
+        if sleeping:
+            self.face.config(image=self.faces['sleep'])
+            self.after(3000, self.animate)
+            return
+        if self._anim_state == 'open':
+            r = random.random()
+            if r < 0.12:
+                self.face.config(image=self.faces['half'])
+                self._anim_state = 'half'
+                self.after(140, self.animate)
+            else:
+                self.face.config(image=self.faces['closed'])
+                self._anim_state = 'closed'
+                self.after(150, self.animate)
+        elif self._anim_state == 'half':
+            self.face.config(image=self.faces['closed'])
+            self._anim_state = 'closed'
+            self.after(120, self.animate)
+        else:
+            self.face.config(image=self.faces['open'])
+            self._anim_state = 'open'
+            self.after(random.randint(2000, 6000), self.animate)
 
     def poll(self):
         st = read(os.path.join(MB, 'status.txt')) or '…'

@@ -99,18 +99,24 @@ def valid_grids(topo, pins, rng, cap=20000):
     return grids, overflow[0]
 
 
-def freedom(topo, t1, t2, m, rng):
-    """число определённых X, совпадающих с t1 на первых m позициях
-    и с t2 на следующих m (плоские индексы клеток)"""
+from custody_probe4 import count_solutions
+
+
+def freedom(topo, t1, t2, m, rng, cap=3000):
+    """эхо-пины: X обязана значениям t1 на P и t2 на Q. Перебор
+    пин-валидных сеток; каждая проверяется ПОЛНЫМ солвером на
+    единственность — «определена» есть свойство всего пространства,
+    не усечённой выборки. Возврат (n_pinned_valid, n_det, capped)."""
     P = [(i // N, i % N) for i in range(m)]
     Q = [(i // N, i % N) for i in range(m, 2 * m)]
-    pins = {}
-    for cell in P:
-        pins[cell] = t1[cell[0]][cell[1]]
+    pins = {cell: t1[cell[0]][cell[1]] for cell in P}
     for cell in Q:
         pins[cell] = t2[cell[0]][cell[1]]
-    grids, overflow = valid_grids(topo, pins, rng)
-    det = sum(1 for g in grids if determines(topo, g))
+    grids, overflow = valid_grids(topo, pins, rng, cap=cap)
+    det = 0
+    for g in grids:
+        if count_solutions(topo, g, cap=2)[0] == 1:
+            det += 1
     return len(grids), det, overflow
 
 
@@ -119,16 +125,21 @@ def main():
     tau, score, hidden = strong_topo(rng)
     print(f'скелет: hidden={hidden:.3f}, forcing={score}/12')
 
-    # соседи: две случайные определённые под скелетом записи
     def det_target():
         while True:
             t = irregular_target(rng)
             if determines(tau, t):
                 return t
-    pairs = [(det_target(), det_target()) for _ in range(8)]
+    pairs = [(det_target(), det_target()) for _ in range(6)]
 
-    print('m | median_valid | median_det | max_det | overflow')
-    for m in range(0, 4):
+    # базовая линия m=0: оценка доли определённых по выборке 200
+    base_grids, _ = valid_grids(tau, {}, rng, cap=200)
+    base = sum(1 for g in base_grids
+               if count_solutions(tau, g, cap=2)[0] == 1)
+    print(f'база m=0: ~{base}/200 валидных определены (выборка)')
+
+    print('m | median_pinned | median_det | max_det | capped_pairs')
+    for m in (1, 2, 3):
         v, d, ov = [], [], 0
         for t1, t2 in pairs:
             nv, nd, of = freedom(tau, t1, t2, m, rng)
@@ -137,8 +148,31 @@ def main():
             ov += of
         v.sort()
         d.sort()
-        print(f'{m} | {v[len(v)//2]:>12} | {d[len(d)//2]:>10} | '
+        print(f'{m} | {v[len(v)//2]:>13} | {d[len(d)//2]:>10} | '
               f'{max(d):>7} | {ov}')
+
+    # контраст: мешающий дайджест — m линейных уравнений mod 9 по
+    # ВСЕМ клеткам (веса случайны, фиксированы на плечо). Вставка
+    # X должна иметь f(X)=f(t2) — preimage внутри валидных.
+    W = [[rng.randrange(9) for _ in range(N * N)] for _ in range(3)]
+
+    def digest(g):
+        flat = [g[r][c] for r in range(N) for c in range(N)]
+        return tuple(sum(w * x for w, x in zip(Wrow, flat)) % 9
+                     for Wrow in W)
+
+    print('--- мешающий дайджест m=3: f(X)=f(T2) ---')
+    frees = []
+    for t1, t2 in pairs:
+        grids, _ = valid_grids(tau, {}, rng, cap=6000)
+        need = digest(t2)
+        n = sum(1 for g in grids
+                if digest(g) == need
+                and count_solutions(tau, g, cap=2)[0] == 1)
+        frees.append(n)
+    frees.sort()
+    print(f'mix m=3: median={frees[len(frees)//2]}, max={max(frees)}, '
+          f'sample=6000 валидных на пару (нижняя оценка)')
 
 
 if __name__ == '__main__':
