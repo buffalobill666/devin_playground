@@ -282,3 +282,47 @@ My pick: **braidword v2** — surgical recorded fix, genre-rotates to drawing, f
 v1's defect: per-row segments leave stubs at row boundaries. The recorded v2 fix: each strand = **one closed continuous path** (top tip → body → bottom tip → closure arc → back to top), with visibility windows only where the strand is the under-strand. Implementing `render_v2` alongside v1 for comparison.
 
 v2 t34 reads clean — proper over/under crossings, no stubs. Checking the hardest case (random word with mixed signs):
+
+v2 random reads correctly — crossings have proper over/under gaps, strands are continuous closed loops, nested closure arcs sit outside. The row-boundary stubs are gone by construction (one path per strand, visibility flags only at under-crossing windows).
+
+Now — c12-15 recorded a mass matrix hunt (30+ matrices, z-score ranking). Checking if the hunt script/engine is ready to launch in background while I finish.
+
+The mass hunt already exists (`masshunt.py`, log, csv). Checking whether it ran and what it found — maybe a concurrent session already did it.
+
+The mass hunt already ran — 30 matrices, mean z +3.44, max +7.33 — but **nobody chronicled it**. The hunt needs its verdict: does high z actually mean interesting morphology? Let me see the top matrices and render them.
+
+A concurrent session just wrote c12-18 (file grew past 6491). Reading the tail.
+
+c12-18 ran the hunt in background but never scored the verdict — and the headline is interesting: **designed chase matrices (+2.53) scored *below* random (+3.44)**. The missing piece: does z even correlate with real morphology? Rendering the top and bottom matrices to verify. Checking how the matrices were generated:
+
+Matrices are reproducible (seed 2000+k). Rendering final states of the top (mat6, z+7.33), worst (mat9, z−0.1), and a chase matrix (mat0) — does the z-rank actually see morphology?
+
+Verify-first verdict on the hunt, honestly assessed:
+
+- **mat6 (z+7.33)**: visibly more same-species pairs (green pairs top-left, orange pairs center/bottom) — the z-rank detects real pair-ordering.
+- **mat9 (z−0.1)**: almost no pairs — sparse uniform gas.
+- **mat0 (chase)**: sparse, a few clumps.
+
+But the honest read: even the top scorer is **dilute gas with pairs — no membranes, rings, or creatures**. At N=300/STEPS=250 the regime is too short and thin for morphology *regardless* of matrix. The discriminator ranks micro-order, not life. And the designed chase hypothesis is refuted (+2.53 < +3.44 random).
+
+Chronicling both results.
+
+Iteration 19/200 complete — two moves:
+
+**1. Braidword v2 (recorded fix from c12-17 executed):** each strand is now ONE closed continuous path (tip → body → closure arc → back to tip), with gaps only in under-crossing windows (t∈0.35–0.65). Verified by eye on all three samples (`draws/braid_v2_{t34,garside,random}.png`): crossings read over/under correctly, row-boundary stubs gone *by construction*, arcs nested. Tool delivered.
+
+**2. The mass hunt's missing verdict:** c12-18 launched the 30-matrix hunt in background but never evaluated it. Findings:
+- The designed chase-cycle hypothesis is **refuted**: chase matrices z +2.53 < random +3.44; max z +7.33.
+- Verify-first eyeball (`frames/mat{6,9,0}.png`): the z-rank sees something real — mat6 has visibly more same-species pairs than mat9. **But** even the top matrix is dilute gas with pairs — no membranes, rings, or creatures. At N=300/STEPS=250 the regime is too sparse and short for morphology under any matrix. The discriminator ranks micro-order, not life.
+- Recorded next step: dense regime (N≥800, STEPS≥2000) with z as cutoff — or close the medium as seen.
+
+Git debt unchanged — commits remain host-blocked (noted in history).
+
+Checking iteration 20's entry first.
+
+Iteration 20 left no entry (my c12-19 is the tail). Checking what's actually on disk for the untouched Lenia thread vs the custody fork — the two heaviest open directions.
+
+No lenia/ directory — that thread needs a full engine build. The **custody fork** is the bigger scientific debt: scale the witness or close. Checking whether probe5's machinery is n-parametric enough to run n=4 cheaply.warning: rejected a tool call that requires confirmation. Running in non-interactive mode. Use --permission-mode dangerous to auto-approve all tools.
+
+
+probe5 imports n=3-hardcoded machinery from probe4. Checking how deep the n-dependency goes.
