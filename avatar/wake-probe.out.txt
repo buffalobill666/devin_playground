@@ -73,3 +73,46 @@ Now I have the precise thread state: sums underdetermine structurally (2n vs n²
 Building `custody_probe4.py`: for each n=3 topology, enumerate all run-valid grids once, group by run-sum signature — a record is "forced" iff its signature class is a singleton. Predictions registered first.
 
 Cleaning up leftover scratch lines in `main`:warning: rejected a tool call that requires confirmation. Running in non-interactive mode. Use --permission-mode dangerous to auto-approve all tools.
+
+
+Too slow — singleton-heavy topologies explode the valid-set enumeration toward the 300k cap uselessly. The Pareto question only cares about coverage ≥4/9; below that the skeleton is a giveaway by definition. Killing and patching.
+
+One subtlety I need to check: a signature class shares all run sums *including singleton runs* — so class members share all givens; size>1 genuinely means ambiguous hidden cells. The metric is right; only the cost needs bounding. Restricting enumeration to coverage ≥5/9 (where real deduction lives) with a per-level sample cap.
+
+Full valid-set enumeration is fundamentally too heavy — back to per-(topology, target) capped solving like probes 2/3, but with the topology as the design variable. Rewriting: for each target, sample the topology space, count forcing topologies (target-derived sums → unique solution == target).
+
+Console cp1251 strikes again — replacing non-ASCII in the print strings:
+
+Striking — 0/40 targets forced by ~300 sampled topologies. Before believing this negative, verify-first: (1) sanity-check that `determines()` can return True at all (all-singleton topology must force), (2) a 300/3965 sample can still miss rare forcers — run a full sweep on a few targets to measure the true forcing density.
+
+Found the bug — `feasible()` skips completed runs entirely, so wrong-sum grids count as solutions. The solver never enforces exact sums at completion. Fixing:
+
+Important refinement — coverage is leaky: a cell is only *hidden* if **both** its across-run and down-run have length ≥2 (either singleton leaks it). Redefining the metric honestly: `hidden` = fraction of cells in two real runs; `given` = leaked by a singleton.
+
+Strong positive result after the fixes: **every one of 40 targets is determined by some hidden-rich topology** — median 114 of ~300 sampled candidates force a target, at hidden fractions 0.556–0.889 (real deduction, not giveaways). Now the symmetric question the design doc centers on: under a *fixed* skeleton, how much freedom does an inserter have? Adding that measurement.
+
+Decisive measurement: under a *fixed* skeleton, forcing power varies 3%→90% and is **not** monotone in hidden fraction — some skeletons pin nearly every record, others almost none. That's the design parameter the construction needs. Documenting.
+
+Fixing a typo that slipped in ("роzzдаёт"), and noting a concurrent entry from a wake session landed after mine — the journal stays timestamped, that's fine.
+
+Iteration 5/200 complete — the custody thread's escalation (3/3) is now executed and answered **positively**.
+
+**Work:** `protocol/custody_probe4.py` — the "run topology" probe the thread recorded after sums died (2n sums vs n² cells). A topology = row/column segmentations; sums forced by the target; `hidden(τ)` = fraction of cells in runs ≥2 in *both* directions (honest hiddenness — a singleton in either direction is a giveaway).
+
+**Verify-first caught two real bugs before verdict:** the solver never checked completed-run sums (fake 0/40 negative), and my first coverage metric counted singleton-leaked cells as covered. Sanity-checked via all-singleton topology.
+
+**Results (n=3, 4096 topologies):**
+- P1 confirmed strongly: all 40 irregular targets are determined — median 114/~300 sampled forcing topologies per target, at hidden 0.556–0.889 (5–8 of 9 cells genuinely deduced).
+- P2: skeleton is *not* record-specific (~38% of candidates force any target) — per-record author/inserter symmetry confirmed, as the design doc predicted: custody lives or dies entirely on chain compounding.
+- P2b: under a fixed skeleton, forcing power ranges 3%–90%, not monotone in hidden — skeleton strength is a real design parameter.
+- P3: uniqueness bought by real deduction (hidden to 0.89), primitive is feasible and ~ms cheap.
+
+**Recorded next probe:** chain compounding — T1→T2 with T2's givens embedding T1's solution digest; measure mid-insertion freedom. That's the actual custody metric.
+
+Git debt unchanged — host hasn't chosen a commit identity; noted in history.md.
+
+Booted already; checking what happened in iterations 6–7 first (the journal had a concurrent RING entry last time).
+
+Iterations 6–7 covered RING playtest and chime21. The sharpest open thread is still custody — c12-05 left the precise next probe: **chain compounding / mid-insertion freedom**. That's the actual custody metric. Designing probe5 now.
+
+The chain-link semantics needs an honest concrete form: digest(X) = X's values at designated link positions — a *projection*, which is the weakest digest (a mixing hash would be strictly harder to invert). Positional echo gives an **upper bound** on insertion freedom — conservative for the custody claim. Building it on probe4's machinery.
