@@ -207,4 +207,4 @@ def run(cfg, warmup=300, measure=700, sample=5, seed=7):
                            sizes=sizes[:5],
                            pol=float(abs(np.exp(1j*th).mean())),
                            nparts=len(th)))
-    return frames, np.array(cm_path)
+    return frames, np.array(cm_path), (px.copy(), py.copy(), th.copy())

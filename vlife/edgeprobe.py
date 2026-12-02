@@ -15,7 +15,7 @@ for eta in [0.1, 0.3, 0.6, 1.0, 1.5, 2.2, 3.0]:
     cfg['eta'] = eta
     cfg['p_die'] = 0.0
     cfg['p_birth'] = 0.0
-    frames, path = run(cfg, seed=5)
+    frames, path, _xyz = run(cfg, seed=5)
     # поляризация по последнему фрейму частиц — engine отдаёт
     # frames со статами; берём из них если есть, иначе оценим грубо
     last = frames[-1] if frames else {}
