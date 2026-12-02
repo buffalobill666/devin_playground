@@ -1,0 +1,4 @@
+step 300: cells 18
+step 600: cells 16
+step 900: cells 14
+timelapse done: [(300, 18), (600, 16), (900, 14)]
