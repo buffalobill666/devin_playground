@@ -15,11 +15,11 @@ for eta in [0.1, 0.3, 0.6, 1.0, 1.5, 2.2, 3.0]:
     cfg['eta'] = eta
     cfg['p_die'] = 0.0
     cfg['p_birth'] = 0.0
-    frames, path, dt = run(cfg, seed=5)
+    frames, path = run(cfg, seed=5)
     # поляризация по последнему фрейму частиц — engine отдаёт
     # frames со статами; берём из них если есть, иначе оценим грубо
     last = frames[-1] if frames else {}
-    rec = dict(eta=eta, ncl=last.get('ncl'), s1=last.get('s1'))
+    rec = dict(eta=eta, ncl=last.get('ncl'), s1=last.get('s1'), pol=last.get('pol'))
     out.append(rec)
     print(json.dumps(rec), flush=True)
 print('edgeprobe done')

@@ -204,5 +204,7 @@ def run(cfg, warmup=300, measure=700, sample=5, seed=7):
             else:
                 cm_path.append(cm)
         frames.append(dict(t=t, ncl=len(cl), s1=sizes[0] if sizes else 0,
-                           sizes=sizes[:5]))
+                           sizes=sizes[:5],
+                           pol=float(abs(np.exp(1j*th).mean())),
+                           nparts=len(th)))
     return frames, np.array(cm_path)
