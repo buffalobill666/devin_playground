@@ -213,3 +213,9 @@ Decisive finding: **C(X) is not a monomial** — it's a dense ±1/±2 polynomial
 Revised plan, still fully algebraic: build A as **products of 0/1 Φ-subproducts** — A(x)=M₁(x)M₂(x) (Minkowski sum of two Φ-built tiles) or A(x)=M(x)(1+xᵗ) (a "doubled tile"). Both guarantee 0/1 by construction, enrich RA through cancellation, and stay in the Φ-world. Enumerate all such A, filter aperiodic, then exact-cover for B.
 
 76 clean building blocks. Now the constructive enumeration — A = product of library members, or doubled M(x)(1+xᵗ); filter by |A| | 72, 0/1, aperiodic; exact-cover for a partner; check the partner's aperiodicity.
+
+The bottleneck: `partners()` runs exponential backtracking on non-tiling A's — it never terminates on failures. The right fix is exactly what this iteration is about: use the **Coven–Meyerowitz T1+T2 test** (pure factorization) to filter tilers, and only exact-cover the survivors. Killing and restructuring into vuza2.py proper.
+
+My cm_tiles draft has leftover cruft — cleaning it to the crisp T2 form.
+
+Sanity check: `cm_tiles` must return True for the canonical A before trusting it as a filter.

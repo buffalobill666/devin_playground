@@ -104,42 +104,163 @@ def periodic_set(S):
 
 PHI = {d: cyclotomic(d) for d in divisors(N)}
 D = [d for d in divisors(N) if d > 1]
+PRIME_POWERS = []
+for d in D:
+    for p in (2, 3, 5, 7, 11, 13):
+        x = d
+        while x % p == 0:
+            x //= p
+        if x == 1:
+            PRIME_POWERS.append(d)
+            break
+PRIME_POWERS = sorted(set(PRIME_POWERS))  # {2,3,4,8,9}
+
+
+def ra_of(S, n=N):
+    """{d|n, d>1 : Ф_d | S(x)}"""
+    p = [0] * n
+    for x in S:
+        p[x] = 1
+    trim(p)
+    out = []
+    for d in divisors(n):
+        if d == 1:
+            continue
+        try:
+            pdiv(p[:], PHI[d][:])
+            out.append(d)
+        except ValueError:
+            pass
+    return out
+
+
+def cm_tiles(S, n=N):
+    """Coven–Meyerowitz: T1 (размер делит n) + T2 (каждый делитель
+    из произведений разных простых степеней вне RA покрыт Ф_d).
+    Безсолверный тест плитки — замена точного покрытия."""
+    if n % len(S):
+        return False
+    ra = set(ra_of(S))
+    sa = {p for p in PRIME_POWERS if p not in ra}   # Ф_p ∤ A
+    for d in divisors(n):
+        if d == 1 or d in ra:
+            continue
+        # раскладываем d на максимальные простые степени
+        dd, factors = d, []
+        for p in (2, 3, 5, 7, 11, 13):
+            e = 1
+            while dd % (p * e) == 0:
+                e *= p
+            if e > 1:
+                factors.append(e)
+                dd //= e
+        if dd != 1:
+            continue
+        # T2: если все простые степени d лежат в S_A — Ф_d обязан
+        if factors and all(f in sa for f in factors):
+            return False
+    return True
+
+
+def prodmod(a, b, n=N):
+    r = [0] * n
+    for i, x in enumerate(a):
+        for j, y in enumerate(b):
+            r[(i + j) % n] += x * y
+    return r
+
+
+def partners(A, n=N, cap=216):
+    """точное покрытие: все B с A⊕B=Z_n (вызывать только когда
+    CM гарантирует плитку — иначе бэктрекинг не кончается)."""
+    k = n // len(A)
+    found, stack, covered = [], [], set()
+
+    def rec():
+        if len(stack) == k:
+            if len(covered) == n:
+                found.append(frozenset(stack))
+            return
+        r = min(x for x in range(n) if x not in covered)
+        for a in A:
+            b = (r - a) % n
+            new = {(x + b) % n for x in A}
+            if new & covered:
+                continue
+            stack.append(b)
+            covered.update(new)
+            rec()
+            covered.difference_update(new)
+            stack.pop()
+            if len(found) >= cap:
+                return
+    rec()
+    return found
 
 
 def main():
-    print('Ф_d для d|72:')
-    for d in divisors(N):
-        print(f'  F{d}:', PHI[d])
-    print()
-    good, vuza, per = [], [], []
-    for mask in range(1, 1 << len(D) - 1):   # обе части непусты
-        ra = [D[i] for i in range(len(D)) if mask >> i & 1]
-        a = [1]
-        for d in ra:
-            a = pmul(a, PHI[d])
-        b = [1]
+    print('Ф_d для d|72 — вычислены.')
+    # --- чистые произведения Ф: 0 Vuza (ожидаемо — нужен C(x)) ---
+    good = 0
+    for mask in range(1, 1 << len(D) - 1):
+        a, b = [1], [1]
         for i, d in enumerate(D):
-            if not (mask >> i & 1):
+            if mask >> i & 1:
+                a = pmul(a, PHI[d])
+            else:
                 b = pmul(b, PHI[d])
-        if len(a) > N or len(b) > N:
+        if len(a) <= N and len(b) <= N and is_01(a) and is_01(b):
+            good += 1
+    print('0/1 чистых разбиений:', good, '(все периодичны — '
+          'чистое произведение не даёт Vuza: нужен C(x))')
+    # --- библиотека 0/1 Ф-подпроизведений ---
+    import itertools
+    lib = []
+    for r in range(1, 5):
+        for comb in itertools.combinations(D, r):
+            p = [1]
+            for d in comb:
+                p = pmul(p, PHI[d])
+            if len(p) <= N and is_01(p):
+                lib.append((comb, p))
+    print('0/1 Ф-подпроизведений (r<=4):', len(lib))
+    # --- кандидаты: пары подпроизведений + удвоение (1+x^t) ---
+    cands = {}
+    for i in range(len(lib)):
+        for j in range(i + 1, len(lib)):
+            p1, p2 = lib[i][1], lib[j][1]
+            if len(p1) + len(p2) - 2 > N - 1:
+                continue
+            q = prodmod(p1, p2)
+            if is_01(q):
+                cands[tuple(q)] = (lib[i][0], lib[j][0])
+    for c, p in lib:
+        for t in range(1, N - len(p) + 2):
+            q = prodmod(p, [1] + [0] * (t - 1) + [1])
+            if is_01(q):
+                cands.setdefault(tuple(q), (c, ('x^%d+1' % t,)))
+    print('0/1 кандидатов A:', len(cands))
+    # --- CM-фильтр -> апериодичные A -> партнёры ---
+    div72 = set(divisors(N))
+    vuza, tilers, aper_noB = [], 0, 0
+    for q, recipe in cands.items():
+        A = to_set(list(q))
+        if len(A) not in div72 or not cm_tiles(A):
             continue
-        if not (is_01(a) and is_01(b)):
+        tilers += 1
+        if min_period(A) is not None:
             continue
-        A, B = to_set(a), to_set(b)
-        ok, _ = tiles(A, B)
-        entry = (ra, A, B)
-        if not ok:
-            print('  !! 0/1 факторы не выложили:', ra)
-            continue
-        if periodic_set(A) or periodic_set(B):
-            per.append(entry)
+        ps = partners(A)
+        ap = [b for b in ps if min_period(b) is None]
+        if ap:
+            vuza.append((A, ap, recipe))
         else:
-            vuza.append(entry)
-        good.append(entry)
-    print(f'0/1-факторизации: {len(good)} | периодичных канонов: '
-          f'{len(per)} | VUZA: {len(vuza)}')
-    for ra, A, B in vuza:
-        print(f'  RA={ra}\n    A={sorted(A)}\n    B={sorted(B)}')
+            aper_noB += 1
+    print(f'тайлящих кандидатов (CM): {tilers}')
+    print(f'апериодичных A без апер. партнёра: {aper_noB}')
+    print(f'VUZA-канонов построено из алгебры: {len(vuza)}')
+    for A, ap, recipe in vuza[:10]:
+        print(f'  A={sorted(A)} из {recipe} | апер. B: {len(ap)}')
 
 
 if __name__ == '__main__':
