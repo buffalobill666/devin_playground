@@ -134,29 +134,48 @@ def ra_of(S, n=N):
     return out
 
 
+def is_prime_power(d):
+    for p in (2, 3, 5, 7, 11, 13):
+        x = d
+        while x % p == 0:
+            x //= p
+        if x == 1:
+            return True
+    return False
+
+
+def max_pp_factors(d):
+    """максимальные простые степени: d = П p_i^{a_i} -> [p_i^{a_i}]"""
+    out = []
+    for p in (2, 3, 5, 7, 11, 13):
+        e = 1
+        while d % (p * e) == 0:
+            e *= p
+        if e > 1:
+            out.append(e)
+            d //= e
+    return out if d == 1 else None
+
+
 def cm_tiles(S, n=N):
-    """Coven–Meyerowitz: T1 (размер делит n) + T2 (каждый делитель
-    из произведений разных простых степеней вне RA покрыт Ф_d).
+    """Coven–Meyerowitz (достаточные условия плитки):
+      T1: |A| = П_{d in S_A} Ф_d(1),  S_A = простые степени в R_A
+      T2: каждый делитель n, раскладывающийся на различные
+          простые степени ИЗ S_A, сам лежит в R_A.
     Безсолверный тест плитки — замена точного покрытия."""
     if n % len(S):
         return False
     ra = set(ra_of(S))
-    sa = {p for p in PRIME_POWERS if p not in ra}   # Ф_p ∤ A
+    sa = {d for d in ra if is_prime_power(d)}
+    t1 = 1
+    for d in sa:
+        t1 *= sum(PHI[d])          # Ф_d(1)
+    if t1 != len(S):
+        return False
     for d in divisors(n):
         if d == 1 or d in ra:
             continue
-        # раскладываем d на максимальные простые степени
-        dd, factors = d, []
-        for p in (2, 3, 5, 7, 11, 13):
-            e = 1
-            while dd % (p * e) == 0:
-                e *= p
-            if e > 1:
-                factors.append(e)
-                dd //= e
-        if dd != 1:
-            continue
-        # T2: если все простые степени d лежат в S_A — Ф_d обязан
+        factors = max_pp_factors(d)
         if factors and all(f in sa for f in factors):
             return False
     return True

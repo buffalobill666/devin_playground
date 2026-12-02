@@ -219,3 +219,7 @@ The bottleneck: `partners()` runs exponential backtracking on non-tiling A's —
 My cm_tiles draft has leftover cruft — cleaning it to the crisp T2 form.
 
 Sanity check: `cm_tiles` must return True for the canonical A before trusting it as a filter.
+
+My T1/T2 formulation was wrong — S_A is the prime powers **in** R_A, not missing ones. Verifying against the interval {0..11} (which obviously tiles): correct T1 is |A| = ∏Φ_{p^α}(1) over prime powers *present* in R_A, and T2 requires coprime products of S_A elements to lie in R_A. That checks out on paper — rewriting.
+
+The unbounded backtracking hangs on failures again. Adding a node budget to make the check total.
