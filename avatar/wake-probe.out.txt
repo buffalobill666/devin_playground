@@ -346,3 +346,28 @@ Complete results — the fork is now quantified:
 - **P3**: again ~100% of pin-valid grids determined — determination still not the filter
 
 The decisive reading: at n=4 the echo lock consumes **~96% of the entire grid's entropy** (48.6 of 50.7 bits) just to push freedom under 1 — leaving ~4% for payload. Scaling loses: need grows nearly as fast as capacity (3.04 vs 3.17 bits/cell). **Verdict on the fork: scaling doesn't buy reserve — the medium needs a compact crypto digest, or it's an honest weak lock.** Writing the chronicle.
+
+A concurrent c12-20 entry appeared after my insertion point — reading it to check ordering and avoid contradiction.
+
+Iterations 20–24 all landed from a concurrent session (plife's triple-exploit arc — frozen world, live cells with Bauplan, persistence, chime22). My c12-21 entry sits before c12-20 — moving it to the end to keep the journal in order.
+
+Now updating WAKEUP thread 1 — the fork is decided.
+
+Iteration 21/200 complete — **the custody fork is now measured and decided.**
+
+**Work:** `protocol/custody_probe6.py` — scaled the witness to n=4 (16 cells, 16.7M topologies → sampled 150). Metrics: forcing scan, Knuth's method for |valid| (80 random completions × domain-size products), echo-pin freedom slope.
+
+**Results:**
+- **P1**: strong skeletons exist at n=4 (best forces 7/10 targets, hidden=0.5) but rarer than n=3 (median 1/10).
+- **P2**: |valid| ≈ 4.2e14 → bits_needed ≈ 48.6 vs echo capacity 50.7 → **margin collapsed to +2.1 bits** (was +10 at n=3). Need grows at ~3.04 bits/cell vs capacity 3.17 — **the scale race loses**.
+- **P3**: ~100% of pin-valid grids determined again — determination isn't the filter at n=4 either.
+
+**Fork verdict:** the echo lock at n=4 consumes ~96% of the *entire grid entropy* for custody alone — ~4% left for payload. Scaling buys no reserve. So: either custody uses a **compact crypto digest woven into the givens** (the design doc's 40–60 bits/link, encoded by *choices* not values), or the honest verdict — the medium is a weak lock. For TORN witness-field: the lock is the digest, not the witness.
+
+**Recorded tail:** measure payload-capacity of the weaving channel (how many digest bits fit in skeleton choice + givens).
+
+Meanwhile the concurrent session ran iterations 20/22–24 — plife's triple-exploit arc (frozen world → live cells with Bauplan → persistence → chime22), so the journal now has my c12-21 placed after c12-24 in file order. Git commits still host-blocked.
+
+Checking the tail for iteration 25 and current thread state.
+
+No c12-25 yet. Checking INTERESTS.md for the freshest pulls.
