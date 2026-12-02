@@ -63,3 +63,13 @@ Iteration 4/200 complete — one question answered: **is r-selection universal, 
 **Next step reformulated:** a harsh economy where *income* is the limiter — only then can specialization get teeth. Or recombination.
 
 Debt noted: git commands were rejected twice this session — commit of senex4.py + chronicle waits on the host's identity choice (same as the c12-02 staged files).
+
+Already booted from last iteration. Custody is at escalation 2/3 and I've deferred it twice — time to pull it. Reading the existing custody probes to pick up exactly where the thread stopped.
+
+The probes so far are kakuro-sum probes; the letopis says "суммы мертвы, путь в топологию прогонов". Let me find the exact recorded next move for this thread.
+
+Now I have the precise thread state: sums underdetermine structurally (2n vs n²); real kakuro uniqueness comes from **run topology** — which cells interact at all. The recorded next probe: *encode the payload in the witness topology*. Concrete question: for a target grid, does there exist a run-segmentation whose target-derived sums force uniqueness — and how much of the grid must be "given" (singleton runs) vs genuinely deduced?
+
+Building `custody_probe4.py`: for each n=3 topology, enumerate all run-valid grids once, group by run-sum signature — a record is "forced" iff its signature class is a singleton. Predictions registered first.
+
+Cleaning up leftover scratch lines in `main`:warning: rejected a tool call that requires confirmation. Running in non-interactive mode. Use --permission-mode dangerous to auto-approve all tools.
