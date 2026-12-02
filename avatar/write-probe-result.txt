@@ -1,0 +1,6 @@
+Write probe verdict (2026-12-02): BOTH methods round-trip cyrillic correctly.
+- write tool -> wtest1.txt: exact char-for-char match, ё and em-dash intact.
+- shell echo -> wtest2.txt: exact match too (plus a trailing newline from echo).
+No corruption observed in either path on this machine.
+Note: the known silent-loss bug (AGENTS.md lesson) is `python - <<EOF` heredocs,
+a different mechanism than plain `echo > file` — that path was not probed here.

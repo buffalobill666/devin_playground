@@ -9,3 +9,5 @@
 [2026-12-02T12:01:59] scheduler up
 [2026-12-02T12:01:59] wake: doorbell
 [2026-12-02T12:05:41] wake done rc=0
+[2026-12-02T12:12:59] wake: doorbell
+[2026-12-02T12:14:46] wake done rc=0
