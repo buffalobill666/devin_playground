@@ -377,3 +377,17 @@ Fresh pull found — the c12-23 recorded step: **mobile organisms** (chase cycle
 Picking up the c12-23 recorded step: **chase cycle injected into mat6's cell world** — do cells migrate as wholes? Building `plife/mobile.py` with per-cell center-of-mass tracking. Predictions registered in the docstring first.
 
 Now running the mobile-organism probe — 4 arms (control, ±0.5, +0.9 chase injection between core and shell species).
+
+Numbers are in (cyrillic mangled by cp1251, metrics readable):
+
+- ctrl: 22→20→17 cells, med COM displacement 0.0461
+- fwd ε=0.5: 23→18→17, med 0.0505 (~1.1× control — **P1 fails**: needed ≥2×)
+- fwd ε=0.9: 23→18→17, med 0.0725 (~1.6×)
+- back ε=0.5: 24→23→18, med 0.0719
+
+Verify-first before verdict: median COM displacement could be nearest-match noise, not migration (control's max 0.59 is a matching jump). Also the two `fwd` arms collided on the same frame filename (`tag = label.split()[0]`). Rendering properly-named frames + eyeballing whether cells even survive ε=0.9.
+
+Cells persist in all arms (orange shell / blue core intact even at ε=0.9). Now the honest check for "migration": is COM displacement **persistent per cell** (ballistic drift) or matching noise? Matching cells across three frames — if a cell truly crawls, its displacement in window1 should correlate with window2.warning: rejected a tool call that requires confirmation. Running in non-interactive mode. Use --permission-mode dangerous to auto-approve all tools.
+
+
+Heredoc rejected — writing the persistence check as a proper file instead.
