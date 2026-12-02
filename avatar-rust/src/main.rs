@@ -67,6 +67,26 @@ fn main() {
                     std::env::var("APPDATA").unwrap_or_default())
                     .join("devin-avatar").join("mailbox");
                 std::fs::create_dir_all(&mailbox).ok();
+                // живой цикл: поток планировщика, 20с опрос
+                let cli_bg = cli.clone();
+                let mb_bg = mailbox.clone();
+                std::thread::spawn(move || {
+                    let mb = scheduler::Mailbox::new(mb_bg);
+                    let mut deb = scheduler::Debounce::new();
+                    let wd = std::path::PathBuf::from(r"F:\DEVIN_PLAYGROUND");
+                    let pf = wd.join("avatar").join("wake_prompt.md");
+                    loop {
+                        let sig = mb.signal();
+                        let fire = match sig {
+                            scheduler::Signal::None => false,
+                            _ => deb.allow(&sig),
+                        };
+                        if fire {
+                            scheduler::wake(&cli_bg, &mb, &wd, &pf);
+                        }
+                        std::thread::sleep(std::time::Duration::from_secs(20));
+                    }
+                });
                 let opts = eframe::NativeOptions {
                     viewport: eframe::egui::ViewportBuilder::default()
                         .with_inner_size([300.0, 380.0])

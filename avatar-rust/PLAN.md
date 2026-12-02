@@ -41,3 +41,13 @@ egui/eframe (immediate mode, один бинарь) + tray-icon crate.
 - Лок несёт pid: мёртвый процесс не блокирует почту
 - print-mode devin отклоняет неразрешённые тулколлы — нужны
   permission rules в user-конфиге
+
+## Долги стадии 4 (закалка), записаны заранее
+
+- workdir захардкожен в F:\DEVIN_PLAYGROUND — для эталона ок,
+  для распространения: конфиг %APPDATA%\devin-avatar\config.toml
+  (workdir, prompt-шаблон, mailbox-путь)
+- двойные backslash в пути — Windows проглатывает, но некрасиво;
+  перейти на конфиг вообще
+- wake_prompt.md берётся из python-эталона — при распространении
+  шаблон встраивается в бинарь (include_str)
