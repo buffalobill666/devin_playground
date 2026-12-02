@@ -221,23 +221,30 @@ def valid_grids(topo, pins, rng, cap=4000):
 
 def main():
     rng = random.Random(4242)
-    alltopo = [(rs, cs)
-               for rs in product(SEGS, repeat=N)
-               for cs in product(SEGS, repeat=N)]
-    cand = [t for t in alltopo if topo_runs(t)[1] >= 0.4]
-    print(f'топологий всего: {len(alltopo)}, hidden>=0.4: {len(cand)}')
-
-    # P1: сильный скелет — доля определяемых целей по выборке
-    sample = rng.sample(cand, 150)
+    # 16.7 млн топологий — перебор невозможен, выборка
+    def rand_topo():
+        return (tuple(rng.choice(SEGS) for _ in range(N)),
+                tuple(rng.choice(SEGS) for _ in range(N)))
+    sample = []
+    seen = set()
+    while len(sample) < 150:
+        t = rand_topo()
+        if t in seen or topo_runs(t)[1] < 0.4:
+            continue
+        seen.add(t)
+        sample.append(t)
+    print(f'выборка топологий hidden>=0.4: {len(sample)}')
     scores = []
-    for tau in sample:
+    for i, tau in enumerate(sample):
         s = sum(1 for _ in range(10)
                 if determines(tau, irregular_target(rng)))
         scores.append(s)
+        if (i + 1) % 30 == 0:
+            print(f'  ...{i+1}/150 топологий', flush=True)
+    tau = sample[scores.index(max(scores))]
     scores.sort()
     print(f'P1 forcing (n=4): med={scores[len(scores)//2]}/10, '
           f'max={scores[-1]}/10, >=3: {sum(1 for s in scores if s>=3)}/150')
-    tau = sample[scores.index(max(scores))]
     print(f'выбран скелет hidden={topo_runs(tau)[1]:.3f}, '
           f'forcing={max(scores)}/10')
 
@@ -263,10 +270,12 @@ def main():
         for c in Q:
             pins[c] = t2[c[0]][c[1]]
         grids, ov = valid_grids(tau, pins, rng, cap=4000)
-        det = sum(1 for g in grids
+        check = grids[:200]      # определённость — по подвыборке
+        det = sum(1 for g in check
                   if count_solutions(tau, g, cap=2)[0] == 1)
-        print(f'm={m}: пин-валидных {len(grids)} (overflow={ov[0]}), '
-              f'определённых {det} — доля {det/max(1,len(grids)):.3f}')
+        print(f'm={m}: пин-валидных {len(grids)} (overflow={ov}), '
+              f'определённых {det}/{len(check)} — доля '
+              f'{det/max(1,len(check)):.3f}', flush=True)
 
 
 if __name__ == '__main__':

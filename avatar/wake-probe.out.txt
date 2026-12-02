@@ -328,3 +328,21 @@ No lenia/ directory — that thread needs a full engine build. The **custody for
 probe5 imports n=3-hardcoded machinery from probe4. Checking how deep the n-dependency goes.
 
 The machinery is clean — `SEGS` is the only n-hardcoded piece (compositions of 3). For the fork decision I'll write **custody_probe6.py** at n=4: the decisive quantity is `bits_needed = log2(|det_space|)` vs `bits_available = n²·log₂9` echo capacity. |det_space| gets a Knuth-style sequential estimate (product of domain sizes along a random valid completion). Predictions registered first.
+
+Bug: `product(SEGS, repeat=4)` gives 4096 row-vectors × 4096 col-vectors = **16.7M topologies** — the enumeration never finishes. Switching to sampled topologies.
+
+Bug: `scores.sort()` then `sample[scores.index(max)]` breaks correspondence. Fixing argmax.
+
+Substantive results before the crash:
+- **P1**: strong skeletons exist at n=4 (best forces 7/10; median only 1/10 — rarer than n=3)
+- **P2**: `|valid| ≈ 4.2e14` → bits_needed ≈ 48.6 vs echo capacity 50.7 → **margin collapsed to +2.1 bits** (n=3 had +10). The scale race *loses*: bits_needed grows faster than capacity — echo-only is asymptotically marginal, real custody needs a crypto digest.
+
+The crash: `valid_grids` returns bool, not list. Fixing and rerunning.
+
+Complete results — the fork is now quantified:
+
+- **P1**: strong skeletons exist at n=4 (best forces 7/10, hidden 0.5; but rarer — median 1/10)
+- **P2**: |valid| ≈ 4.2e14 → bits_needed ≈ 48.6 vs echo capacity 50.7 → **margin +2.1** (n=3 had +10)
+- **P3**: again ~100% of pin-valid grids determined — determination still not the filter
+
+The decisive reading: at n=4 the echo lock consumes **~96% of the entire grid's entropy** (48.6 of 50.7 bits) just to push freedom under 1 — leaving ~4% for payload. Scaling loses: need grows nearly as fast as capacity (3.04 vs 3.17 bits/cell). **Verdict on the fork: scaling doesn't buy reserve — the medium needs a compact crypto digest, or it's an honest weak lock.** Writing the chronicle.
