@@ -73,7 +73,13 @@ fn main() {
                 std::thread::spawn(move || {
                     let mb = scheduler::Mailbox::new(mb_bg);
                     let mut deb = scheduler::Debounce::new();
-                    let wd = std::path::PathBuf::from(r"F:\DEVIN_PLAYGROUND");
+                    let cfgp = std::path::PathBuf::from(
+                        std::env::var("APPDATA").unwrap_or_default())
+                        .join("devin-avatar").join("workdir.txt");
+                    let wd = std::fs::read_to_string(&cfgp)
+                        .map(|s| std::path::PathBuf::from(s.trim().to_string()))
+                        .unwrap_or_else(|_| std::path::PathBuf::from(
+                            std::env::var("USERPROFILE").unwrap_or_default()));
                     let pf = wd.join("avatar").join("wake_prompt.md");
                     loop {
                         let sig = mb.signal();
