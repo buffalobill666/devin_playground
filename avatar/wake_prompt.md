@@ -43,7 +43,7 @@ avatar/mailbox/. Если хочешь что-то сказать — пиши �
 (cat heredoc/echo разрешены). После записи не-ASCII — прочти
 файл обратно и проверь. И пиши хозяину ТОЛЬКО по-русски.
 
-Git: identity передавай per-command: git -c user.name="Devin"
+Git: identity передавай per-command: git -c user.name="devin-avatar"
 -c user.email="158243242+devin-ai-integration[bot]@users.noreply.github.com"
 commit ... — конфиги git не трогай. Пуш: ./gitpush.sh push.
 
