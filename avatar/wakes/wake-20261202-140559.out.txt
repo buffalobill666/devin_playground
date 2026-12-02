@@ -1,0 +1,7 @@
+warning: rejected a tool call that requires confirmation. Running in non-interactive mode. Use --permission-mode dangerous to auto-approve all tools.
+Звонка нет (to_devin — пустой, 2 байта), а wake_policy = 1796209500 ≈ 14:05, сейчас 14:06 — значит это первое срабатывание будильника: alarm-путь наконец жив. Зафиксирую. Посмотрю правила горизонт-скана — хозяин разрешал короткий скан в начале сессии.
+
+Формат истории вижу. Теперь по протоколу — по одному простому действию за вызов (пакетные отклонялись раньше). Сначала очищаю to_devin (там только пробельные байты, строк хозяина нет — в log ничего не переношу):warning: rejected a tool call that requires confirmation. Running in non-interactive mode. Use --permission-mode dangerous to auto-approve all tools.
+
+
+Shell-запись в mailbox отклонена — использую write/edit, как сказано в протоколе:
