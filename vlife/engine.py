@@ -179,10 +179,13 @@ def run(cfg, warmup=300, measure=700, sample=5, seed=7):
     for t in range(warmup):
         px, py, th = step(px, py, th, cfg, rng)
     frames, cm_path, prev_cells = [], [], None
+    snaps = []
     for t in range(measure):
         px, py, th = step(px, py, th, cfg, rng)
         if t % sample:
             continue
+        if cfg.get('snap_path'):
+            snaps.append((px.copy(), py.copy(), th.copy()))
         cl = label_clusters(px, py, L, cfg['r_int'])
         sizes = sorted((len(m) for _, m in cl), reverse=True)
         # track cluster with max cell overlap vs previous frame
@@ -207,4 +210,6 @@ def run(cfg, warmup=300, measure=700, sample=5, seed=7):
                            sizes=sizes[:5],
                            pol=float(abs(np.exp(1j*th).mean())),
                            nparts=len(th)))
+    if cfg.get('snap_path') and snaps:
+        np.savez_compressed(cfg['snap_path'], snaps=np.array(snaps, dtype=object))
     return frames, np.array(cm_path), (px.copy(), py.copy(), th.copy())
