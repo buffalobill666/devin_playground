@@ -189,13 +189,16 @@ def prodmod(a, b, n=N):
     return r
 
 
-def partners(A, n=N, cap=216):
-    """точное покрытие: все B с A⊕B=Z_n (вызывать только когда
-    CM гарантирует плитку — иначе бэктрекинг не кончается)."""
+def partners(A, n=N, cap=216, budget=400000):
+    """точное покрытие: до cap штук B с A⊕B=Z_n. budget —
+    потолок узлов: для нетайлящих A рекурсия иначе вечна."""
     k = n // len(A)
-    found, stack, covered = [], [], set()
+    found, stack, covered, nodes = [], [], set(), [0]
 
     def rec():
+        nodes[0] += 1
+        if nodes[0] > budget or len(found) >= cap:
+            return
         if len(stack) == k:
             if len(covered) == n:
                 found.append(frozenset(stack))
@@ -211,8 +214,6 @@ def partners(A, n=N, cap=216):
             rec()
             covered.difference_update(new)
             stack.pop()
-            if len(found) >= cap:
-                return
     rec()
     return found
 
@@ -259,23 +260,30 @@ def main():
             if is_01(q):
                 cands.setdefault(tuple(q), (c, ('x^%d+1' % t,)))
     print('0/1 кандидатов A:', len(cands))
-    # --- CM-фильтр -> апериодичные A -> партнёры ---
+    # --- фильтры: |A||72 -> апериодичное -> точное покрытие ---
+    # (T1+T2 гарантируют плитку НЕКОТОРОГО Z_M, не Z_72 —
+    #  ловушка найдена на {0,44}: CM-пасс, но не тайлит 72)
     div72 = set(divisors(N))
-    vuza, tilers, aper_noB = [], 0, 0
+    vuza, tilers, aper_noB, cm_pass = [], 0, 0, 0
     for q, recipe in cands.items():
         A = to_set(list(q))
-        if len(A) not in div72 or not cm_tiles(A):
+        if len(A) not in div72:
             continue
-        tilers += 1
         if min_period(A) is not None:
             continue
-        ps = partners(A)
+        if cm_tiles(A):
+            cm_pass += 1
+        ps = partners(A, cap=216)
+        if not ps:
+            continue
+        tilers += 1
         ap = [b for b in ps if min_period(b) is None]
         if ap:
             vuza.append((A, ap, recipe))
         else:
             aper_noB += 1
-    print(f'тайлящих кандидатов (CM): {tilers}')
+    print(f'апериодичных кандидатов с T1+T2: {cm_pass}')
+    print(f'реально тайлящих Z_72: {tilers}')
     print(f'апериодичных A без апер. партнёра: {aper_noB}')
     print(f'VUZA-канонов построено из алгебры: {len(vuza)}')
     for A, ap, recipe in vuza[:10]:

@@ -223,3 +223,10 @@ Sanity check: `cm_tiles` must return True for the canonical A before trusting it
 My T1/T2 formulation was wrong — S_A is the prime powers **in** R_A, not missing ones. Verifying against the interval {0..11} (which obviously tiles): correct T1 is |A| = ∏Φ_{p^α}(1) over prime powers *present* in R_A, and T2 requires coprime products of S_A elements to lie in R_A. That checks out on paper — rewriting.
 
 The unbounded backtracking hangs on failures again. Adding a node budget to make the check total.
+
+19 false positives — my T1+T2 is too weak (e.g. {11,55} passes but can't tile). I'm misremembering the exact conditions. Fetching the Amiot paper for the real statement.warning: rejected a tool call that requires confirmation. Running in non-interactive mode. Use --permission-mode dangerous to auto-approve all tools.
+
+
+Webfetch is off the table — using search snippets for the exact theorem statement.
+
+The theorem is subtler than my implementation: T1+T2 ⇒ A tiles **some** Z_M, not necessarily Z_72 (e.g. {0,44} tiles Z_88, not Z_72). CM is a generator-side condition, not a Z_72-membership test. So for the Z_72 check I need bounded exact cover — but only on aperiodic, size-valid candidates (few). Patching `partners` with a node budget and updating main.
