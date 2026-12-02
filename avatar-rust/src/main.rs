@@ -2,6 +2,7 @@
 //! Стадия 1: детект CLI. Нет CLI — вежливое сообщение и выход.
 
 mod scheduler;
+mod widget;
 
 use std::path::PathBuf;
 use std::process::Command;
@@ -62,6 +63,19 @@ fn main() {
             }
             if check_auth() {
                 println!("аутентификация: credentials.toml на месте — можно просыпаться");
+                let mailbox = std::path::PathBuf::from(
+                    std::env::var("APPDATA").unwrap_or_default())
+                    .join("devin-avatar").join("mailbox");
+                std::fs::create_dir_all(&mailbox).ok();
+                let opts = eframe::NativeOptions {
+                    viewport: eframe::egui::ViewportBuilder::default()
+                        .with_inner_size([300.0, 380.0])
+                        .with_always_on_top(),
+                    ..Default::default()
+                };
+                eframe::run_native("devin-avatar", opts, Box::new(|_cc| {
+                    Ok(Box::new(widget::Avatar::new(mailbox)))
+                })).ok();
             } else {
                 println!("аутентификация: credentials.toml НЕ найден —");
                 println!("сначала запустите devin и войдите, я подожду во сне.");
