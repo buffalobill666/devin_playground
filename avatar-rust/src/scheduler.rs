@@ -129,9 +129,9 @@ pub fn wake(cli: &Path, mailbox: &Mailbox, workdir: &Path, prompt_file: &Path) {
     let stamp = chrono_stamp();
     let out_path = mailbox.dir.join(format!("../wakes/wake-{stamp}.out.txt"));
     fs::create_dir_all(out_path.parent().unwrap()).ok();
-    let prompt = fs::read_to_string(prompt_file).unwrap_or_else(|_| {
-        "Прочти avatar/mailbox, ответь, поставь будильник.".into()
-    });
+    let _ = prompt_file; // внешний шаблон больше не нужен — встроен
+    let template = include_str!("../wake_prompt_template.md");
+    let prompt = template.replace("{MAILBOX}", &mailbox.dir.to_string_lossy());
     let out = match fs::File::create(&out_path) {
         Ok(f) => f,
         Err(_) => return,
