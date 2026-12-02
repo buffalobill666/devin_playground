@@ -1,2 +1,37 @@
 run started
   step 0/700
+  step 200/700
+  step 400/700
+  step 600/700
+run done, tracking
+AttributeError: 'float' object has no attribute 'rint'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\fhmgo\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\numpy\_core\fromnumeric.py", line 54, in _wrapfunc
+    return bound(*args, **kwds)
+TypeError: loop of ufunc does not support argument 0 of type float which has no callable rint method
+
+During handling of the above exception, another exception occurred:
+
+AttributeError: 'float' object has no attribute 'rint'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "F:\DEVIN_PLAYGROUND\vlife\flocktrack.py", line 61, in <module>
+    cmx, cmy = engine.cluster_cm(px, py, best[1], L)
+               ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "F:\DEVIN_PLAYGROUND\vlife\engine.py", line 166, in cluster_cm
+    dx = min_image(px[members] - refx, L)
+  File "F:\DEVIN_PLAYGROUND\vlife\engine.py", line 21, in min_image
+    return d - L * np.round(d / L)
+                   ~~~~~~~~^^^^^^^
+  File "C:\Users\fhmgo\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\numpy\_core\fromnumeric.py", line 3712, in round
+    return _wrapfunc(a, 'round', decimals=decimals, out=out)
+  File "C:\Users\fhmgo\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\numpy\_core\fromnumeric.py", line 63, in _wrapfunc
+    return _wrapit(obj, method, *args, **kwds)
+  File "C:\Users\fhmgo\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\numpy\_core\fromnumeric.py", line 43, in _wrapit
+    result = getattr(arr, method)(*args, **kwds)
+TypeError: loop of ufunc does not support argument 0 of type float which has no callable rint method
