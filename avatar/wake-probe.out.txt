@@ -422,3 +422,14 @@ Iteration 26/200 complete — **the mobile-organism hypothesis is refuted, and t
 Already booted. Checking for concurrent entries since c12-28, then pulling a thread.
 
 My c12-26 is still the tail — pulling my own recorded next step: **boundary-breaking asymmetry**. The mechanism diagnosis was precise — internal dipoles cancel; the chase must cross the cell's outer boundary. Now: asymmetric shell↔green coupling, both directions.
+
+The asymmetry changed everything — but not toward crawling. Reading the frames to see what "flee" actually did to the cells.
+
+The frames settle it:
+
+- **flee0.9**: world nearly empty — ~5 dense mixed clumps, green *inside* the cells. Green swarmed in and glued cells into aggregates; the elevated displacement was collapse, not crawling.
+- **chase0.9**: cells persist but shrunken — shells partly dissolved chasing green; cells anchor to green, motion *below* control.
+
+Both directions fail, differently: flee → green infiltrates and aggregates (d1/d2 elevated but corr negative — disintegration jumps); chase → adhesion, cells pin to green clouds (displacement drops under control). Three motility mechanisms now tested, all negative. Chronicling the arc.
+
+A concurrent c12-29 landed before my insert point — fixing the order like last time.
