@@ -128,6 +128,95 @@ def render(word, nstrands, path, title_rows=1):
     return path
 
 
+def render_v2(word, nstrands, path):
+    """v2: каждая нить — ОДИН замкнутый путь (кончик -> тело ->
+    дуга замыкания -> назад), разрывы только в окнах нижнего
+    скрещивания. Стыки рядов исчезают конструктивно."""
+    LANEW, ROWH, XM, TOPM = 72, 38, 110, 70
+    W = XM * 2 + LANEW * (nstrands - 1) + 60
+    H = TOPM * 2 + ROWH * (len(word) + 1) + 130
+    img = Image.new('RGB', (W, H), BG)
+    dr = ImageDraw.Draw(img)
+    lane_x = [XM + i * LANEW for i in range(nstrands)]
+
+    def y_of(row):
+        return TOPM + row * ROWH
+
+    # track лент по рядам
+    pos_of = list(range(nstrands))
+    lanes = list(range(nstrands))
+    positions = {s: [s] for s in range(nstrands)}
+    for i, sign in word:
+        a, b = lanes[i], lanes[i + 1]
+        lanes[i], lanes[i + 1] = b, a
+        pos_of[a], pos_of[b] = pos_of[b], pos_of[a]
+        for s in range(nstrands):
+            positions[s].append(pos_of[s])
+
+    yend = y_of(len(word))
+    x_left, x_right = lane_x[0], lane_x[-1]
+    arc_y0, arc_y1 = yend + 24, y_of(0) - 24
+
+    def strand_path(s):
+        """(точки, флаги видимости) для нити s: кончик сверху,
+        тело по рядам, кончик снизу, дуга замыкания."""
+        pts, vis = [], []
+
+        def push(x, y, v=True):
+            pts.append((x, y))
+            vis.append(v)
+
+        # верхний кончик
+        push(lane_x[s], y_of(0) - 24)
+        push(lane_x[s], y_of(0))
+        for r, (i, sign) in enumerate(word):
+            l0, l1 = positions[s][r], positions[s][r + 1]
+            x0, x1 = lane_x[l0], lane_x[l1]
+            y0, y1 = y_of(r), y_of(r + 1)
+            if l0 == l1:
+                push(x1, y1)
+                continue
+            over = (l0 == (i if sign > 0 else i + 1))
+            for k in range(1, 33):
+                t = k / 32
+                x = x0 + (x1 - x0) * smoothstep(t)
+                y = y0 + (y1 - y0) * t
+                push(x, y, over or not (0.35 < t < 0.65))
+        # нижний кончик
+        xb = lane_x[positions[s][-1]]
+        push(xb, yend + 24)
+        # дуга замыкания: (xb, arc_y0) -> (lane_x[s], arc_y1),
+        # выгиб наружу, радиус по номеру нити (вложенность)
+        right = (s % 2 == 0)
+        xdir = 1 if right else -1
+        rad = (max(abs(x_right - xb), abs(x_right - lane_x[s]))
+               if right else
+               max(abs(xb - x_left), abs(lane_x[s] - x_left)))
+        rad += 60 + 34 * (s // 2)
+        for kk in range(1, 61):
+            t = kk / 60
+            y = arc_y0 + (arc_y1 - arc_y0) * t
+            xbase = xb + (lane_x[s] - xb) * t
+            push(xbase + xdir * rad * math.sin(math.pi * t), y)
+        return pts, vis
+
+    for s in range(nstrands):
+        pts, vis = strand_path(s)
+        col = PALETTE[s % len(PALETTE)]
+        run = [pts[0]]
+        for p, v in zip(pts[1:], vis[1:]):
+            if v:
+                run.append(p)
+            else:
+                if len(run) > 1:
+                    dr.line(run, fill=col, width=5, joint='curve')
+                run = [p]
+        if len(run) > 1:
+            dr.line(run, fill=col, width=5, joint='curve')
+    img.save(path)
+    return path
+
+
 # T(3,4): (s1 s2)^4 на трёх нитях
 word_t34 = [(1, 1), (2, 1)] * 4
 word_t34 = [(i, 1) for i in (0, 1)] * 4
@@ -144,4 +233,7 @@ for _ in range(18):
     i = rng.randrange(4)
     w.append((i, rng.choice([1, 1, -1])))
 render(w, 5, 'braid_random.png')
-print('rendered: t34, garside, random')
+render_v2(word_t34, 3, 'braid_v2_t34.png')
+render_v2(delta * 2, 4, 'braid_v2_garside.png')
+render_v2(w, 5, 'braid_v2_random.png')
+print('rendered: t34, garside, random (v1 + v2)')

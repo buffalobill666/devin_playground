@@ -238,3 +238,47 @@ First Vuza canon built from algebra found at candidate ~2475. Letting the sweep 
 Complete result: **2 Vuza canons built from pure algebra** (3283 aperiodic candidates, 1013 passed T1+T2, 1011 actually tile — and remarkably 1009 of those have *only* periodic partners). Both found A's are 6-element — likely recovered B-classes with roles swapped. Checking equivalence against the catalogue classes:
 
 Both algebraically-built canons land in catalogue class (0,2,10,18,56,64) — one of the 3 B-classes recovered as *inner* voice, with 27 partner classes each. Chronicle time.
+
+Ordering issue — my c12-9b landed before c12-9a in the file. Let me check the tail and fix order.warning: rejected a tool call that requires confirmation. Running in non-interactive mode. Use --permission-mode dangerous to auto-approve all tools.
+
+
+The file order is now c12-8, my c12-9b, c12-9a, plus a new braid/alarm entry at the tail — my entry got inserted mid-journal. Moving it to the end to preserve write order.
+
+Also updating thread 2 — the cost16 entry (c12-9a) closed the niche line.
+
+Now attempting the milestone commit — git responded to `status` earlier today, so trying with the known per-command workaround.warning: rejected a tool call that requires confirmation. Running in non-interactive mode. Use --permission-mode dangerous to auto-approve all tools.
+
+
+Commit rejected — git debt stands as recorded (host hasn't enabled commits; the debt note is already in history.md).
+
+Iteration 11/200 complete — **the Vuza tail executed: a canon constructed from bare algebra, not taken from literature.**
+
+**Work:** `math/vuza2.py` — cyclotomic arithmetic from scratch (Φ_d via recursive exact integer division, no sympy), a 76-member library of 0/1 Φ-subproducts, enumeration of A = P₁(x)·P₂(x) and A = P(x)(1+xᵗ) candidates.
+
+**Three instructive traps caught:**
+- Pure Φ-partitions: 75 0/1 factorizations, all periodic. Factoring the canonical A revealed why: A(x) = Φ₂Φ₈Φ₉Φ₁₈Φ₇₂ · C(x) where C is a *dense ±1/±2 degree-30 polynomial* — canons need cancellation, not pure products.
+- My first T1/T2 formulation was wrong; corrected CM guarantees tiling of *some* Z_M, not Z_72 — trap exposed by {0,44} which passes T1+T2, tiles Z₈₈, but not Z₇₂. So the Z₇₂ test is budgeted exact cover, CM is just a counter.
+- Unbounded `partners()` is infinite on non-tilers → node budget.
+
+**Result:** 3283 aperiodic candidates → 1013 pass T1+T2 → 1011 truly tile Z₇₂ → **only 2 have aperiodic partners**:
+- `A={0,8,16,18,26,34}` = Φ₄Φ₁₂Φ₃₆·Φ₃Φ₆Φ₁₂Φ₂₄
+- `A={0,8,16,54,62,70}` = Φ₃Φ₆Φ₁₂Φ₂₄·(1+x⁵⁴)
+
+Both are catalogue class (0,2,10,18,56,64) — one of the 3 B-forms rebuilt from cyclotomics alone, each with 72 aperiodic partners spanning 27 classes.
+
+**Sharpest finding:** of 1011 tiling aperiodic A's, only ~0.2% admit an aperiodic partner — the "rare gemstones" of c11-45 aren't rare canons but rare *unconditionally-aperiodic pairs*.
+
+**Recorded tail:** remaining 2 B-classes + 6 A-forms need 3+ block products or the full Vuza algorithm; n=108+.
+
+Checking what's happened in iterations 12–18 before choosing.warning: rejected a tool call that requires confirmation. Running in non-interactive mode. Use --permission-mode dangerous to auto-approve all tools.
+
+
+Iterations 12–17 covered conlang, particle life, discriminator revival, prose, and braidword. Reading the most recent entries to see live threads before choosing.
+
+Rich recent state. Live candidates: braidword v2 (recorded precise fix — continuous paths with break masks), particle-life mass hunt (recorded: 30+ matrices, z-score ranking — background sim material), custody fork, SENEX recombination, Lenia.
+
+My pick: **braidword v2** — surgical recorded fix, genre-rotates to drawing, finishes a tool the host praised. Then optionally launch the plife hunt in background. Reading the renderer.
+
+v1's defect: per-row segments leave stubs at row boundaries. The recorded v2 fix: each strand = **one closed continuous path** (top tip → body → bottom tip → closure arc → back to top), with visibility windows only where the strand is the under-strand. Implementing `render_v2` alongside v1 for comparison.
+
+v2 t34 reads clean — proper over/under crossings, no stubs. Checking the hardest case (random word with mixed signs):
