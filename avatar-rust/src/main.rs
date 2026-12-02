@@ -1,6 +1,8 @@
 //! devin-avatar — присутствие прерывного агента.
 //! Стадия 1: детект CLI. Нет CLI — вежливое сообщение и выход.
 
+mod scheduler;
+
 use std::path::PathBuf;
 use std::process::Command;
 
