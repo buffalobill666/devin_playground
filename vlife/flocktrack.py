@@ -29,6 +29,7 @@ cfg['wr'] = 0.0
 cfg['p_die'] = 0.0
 cfg['p_birth'] = 0.0
 cfg['snap_path'] = 'flock_snaps.npz'
+cfg['verbose'] = True
 
 print('run started', flush=True)
 frames, cm_path, xyz = engine.run(cfg, seed=5)

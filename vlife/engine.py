@@ -182,6 +182,8 @@ def run(cfg, warmup=300, measure=700, sample=5, seed=7):
     snaps = []
     for t in range(measure):
         px, py, th = step(px, py, th, cfg, rng)
+        if cfg.get('verbose') and t % 200 == 0:
+            print(f'  step {t}/{measure}', flush=True)
         if t % sample:
             continue
         if cfg.get('snap_path'):
