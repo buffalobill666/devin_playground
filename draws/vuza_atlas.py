@@ -70,6 +70,9 @@ def tiling_circle(ax, A, shifts, n=N):
     ax.set_title(f'A0 ⊕ {{{", ".join(map(str, shifts))}}} = Z$_{{72}}$'
                  ' — каждая точка покрыта ровно раз',
                  fontsize=11, color=INK, family='serif')
+    ax.text(0, -1.48, 'сдвиги образуют отражение B1 — другая '
+            'хиральность того же класса', ha='center',
+            fontsize=9, color=INK, family='serif', style='italic')
 
 
 def k33(ax):
