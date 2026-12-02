@@ -12,6 +12,7 @@ use std::path::PathBuf;
 pub struct Avatar {
     pub tray: Option<crate::tray::Tray>,
     pub visible: bool,
+    pub ask_autostart: bool,
     mailbox: PathBuf,
     input: String,
     bubble: String,
@@ -22,9 +23,11 @@ pub struct Avatar {
 
 impl Avatar {
     pub fn new(mailbox: PathBuf) -> Self {
+        let marker = mailbox.join("autostart_decided.txt");
         Avatar {
             tray: None,
             visible: true,
+            ask_autostart: !marker.exists(),
             mailbox,
             input: String::new(),
             bubble: String::new(),
@@ -85,6 +88,20 @@ impl eframe::App for Avatar {
         let blinking = now < self.blink_until;
         ctx.request_repaint_after(std::time::Duration::from_millis(200));
 
+        if self.ask_autostart {
+            ui.horizontal(|ui| {
+                ui.label("вставать в автозагрузку?");
+                if ui.button("да").clicked() {
+                    autostart_set(true, &self.mailbox);
+                    self.ask_autostart = false;
+                }
+                if ui.button("нет").clicked() {
+                    autostart_set(false, &self.mailbox);
+                    self.ask_autostart = false;
+                }
+            });
+            ui.separator();
+        }
         {
             ui.horizontal(|ui| {
                 // лицо: кольцо с глазами в пустоте
@@ -143,4 +160,19 @@ impl eframe::App for Avatar {
             }
         }
     }
+}
+
+/// автозагрузка через Run-ключ реестра, решение — маркером у ящика
+fn autostart_set(yes: bool, mailbox: &std::path::Path) {
+    if yes {
+        if let Ok(exe) = std::env::current_exe() {
+            std::process::Command::new("reg")
+                .args(["add", r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run",
+                       "/v", "DevinAvatar", "/t", "REG_SZ",
+                       "/d", &exe.to_string_lossy(), "/f"])
+                .output().ok();
+        }
+    }
+    std::fs::write(mailbox.join("autostart_decided.txt"),
+                   if yes { "yes" } else { "no" }).ok();
 }
