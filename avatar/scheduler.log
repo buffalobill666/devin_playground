@@ -15,3 +15,5 @@
 [2026-12-02T14:08:52] wake done rc=0
 [2026-12-02T18:00:56] wake: alarm
 [2026-12-02T18:10:18] wake done rc=0
+[2026-12-02T21:49:59] wake: doorbell
+[2026-12-02T21:50:08] wake done rc=1

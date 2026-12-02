@@ -188,6 +188,11 @@ def run(cfg, warmup=300, measure=700, sample=5, seed=7):
             continue
         if cfg.get('snap_path'):
             snaps.append((px.copy(), py.copy(), th.copy()))
+        if cfg.get('nocluster'):
+            frames.append(dict(t=t, ncl=0, s1=0, sizes=[],
+                               pol=float(abs(np.exp(1j*th).mean())),
+                               nparts=len(th)))
+            continue
         cl = label_clusters(px, py, L, cfg['r_int'])
         sizes = sorted((len(m) for _, m in cl), reverse=True)
         # track cluster with max cell overlap vs previous frame
@@ -215,3 +220,32 @@ def run(cfg, warmup=300, measure=700, sample=5, seed=7):
     if cfg.get('snap_path') and snaps:
         np.savez_compressed(cfg['snap_path'], snaps=np.array(snaps, dtype=object))
     return frames, np.array(cm_path), (px.copy(), py.copy(), th.copy())
+
+
+def fast_step(px, py, th, cfg, rng):
+    """Полновекторный шаг: O(N^2) матрицы вместо cell-list.
+    Семантика step() один-в-один: align по соседям в r_int,
+    cohesion к дальним, repulsion от ближних (r_rep), шум после.
+    При N~1200 полная матрица 11MB — дешевле python-циклов."""
+    L = cfg['L']
+    dx = min_image(px[None, :] - px[:, None], L)
+    dy = min_image(py[None, :] - py[:, None], L)
+    r2 = dx * dx + dy * dy
+    mask = r2 <= cfg['r_int'] ** 2
+    np.fill_diagonal(mask, False)
+    phi = np.arctan2(dy, dx)
+    rr = np.sqrt(r2)
+    near = mask & (rr <= cfg['r_rep'])
+    far = mask & ~near
+    ejt = np.exp(1j * th)
+    align = (mask * ejt[None, :]).sum(axis=1)
+    ejp = np.exp(1j * phi)
+    coh = (far * ejp).sum(axis=1)
+    rep = (near * ejp).sum(axis=1)
+    steer = cfg['wa'] * align + cfg['wc'] * coh - cfg['wr'] * rep
+    th_new = th.copy()
+    ok = np.abs(steer) > 1e-9
+    th_new[ok] = np.angle(steer[ok])
+    th_new = th_new + rng.uniform(-cfg['eta'], cfg['eta'], len(th))
+    v = cfg['v0']
+    return (px + v * np.cos(th_new)) % L, (py + v * np.sin(th_new)) % L, th_new
