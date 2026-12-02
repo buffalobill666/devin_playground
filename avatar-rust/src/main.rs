@@ -1,7 +1,9 @@
 //! devin-avatar — присутствие прерывного агента.
 //! Стадия 1: детект CLI. Нет CLI — вежливое сообщение и выход.
 
+mod appearance;
 mod permcheck;
+mod settings;
 mod scheduler;
 mod tray;
 mod widget;
@@ -97,14 +99,17 @@ fn main() {
                             _ => deb.allow(&sig),
                         };
                         if fire {
-                            scheduler::wake(&cli_bg, &mb, &wd, &pf);
+                            let st = settings::Settings::load();
+                            scheduler::wake(&cli_bg, &mb, &wd, &pf, &st);
                         }
                         std::thread::sleep(std::time::Duration::from_secs(20));
                     }
                 });
                 let opts = eframe::NativeOptions {
                     viewport: eframe::egui::ViewportBuilder::default()
-                        .with_inner_size([300.0, 380.0])
+                        .with_inner_size([310.0, 400.0])
+                        .with_decorations(false)
+                        .with_transparent(true)
                         .with_always_on_top(),
                     ..Default::default()
                 };

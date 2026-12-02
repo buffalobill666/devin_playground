@@ -1,9 +1,8 @@
-//! widget.rs — окно присутствия на egui (стадия 3).
-//! Лицо кольцевой твари — painter-примитивы (кольцо + глаза
-//! в пустоте), не png: мордочка вида рисуется кодом, масштаб
-//! бесплатен. Пузырь из from_devin.txt, статус, ввод -> звонок.
-//! Урок tkinter учтён в крови: ввод не может быть вытеснен —
-//! egui immediate mode вообще не имеет этой болезни.
+//! widget.rs — свободный виджет на рабочем столе: без рамки,
+//! прозрачный фон, перетаскивается за тело. Лицо кольцевой твари
+//! рисуется кодом из живого облика (appearance) — форма есть
+//! осадок пережитого. Настройки — в самом виджете: режим агента
+//! и модель, честно подписанные.
 
 use eframe::egui;
 use std::fs;
@@ -19,6 +18,9 @@ pub struct Avatar {
     status: String,
     blink_until: f64,
     next_blink: f64,
+    settings: crate::settings::Settings,
+    show_settings: bool,
+    appearance: crate::appearance::Appearance,
 }
 
 impl Avatar {
@@ -34,13 +36,15 @@ impl Avatar {
             status: "сплю".into(),
             blink_until: 0.0,
             next_blink: 2.0,
+            settings: crate::settings::Settings::load(),
+            show_settings: false,
+            appearance: crate::appearance::Appearance::new(),
         }
     }
 
     fn read_mailbox(&mut self) {
         if let Ok(s) = fs::read_to_string(self.mailbox.join("from_devin.txt")) {
             let body: String = s.lines().skip(1).collect::<Vec<_>>().join("\n");
-            // кап 6 строк + многоточие (SPEC)
             let lines: Vec<&str> = body.lines().collect();
             self.bubble = if lines.len() > 6 {
                 format!("{}\n…", lines[..6].join("\n"))
@@ -53,19 +57,34 @@ impl Avatar {
         }
     }
 
-    fn ring_color(&self) -> egui::Color32 {
-        if self.status.contains("сплю") {
-            egui::Color32::from_rgb(60, 80, 110) // спящее кольцо вдвое тусклее
-        } else {
-            egui::Color32::from_rgb(120, 170, 230)
-        }
+    fn ring_color(&self, base_alpha: u8) -> egui::Color32 {
+        let (r, g, b) = hue_to_rgb(self.appearance.hue);
+        let dim = if self.status.contains("сплю") { 0.5 } else { 1.0 };
+        egui::Color32::from_rgba_unmultiplied(
+            (r as f32 * dim) as u8,
+            (g as f32 * dim) as u8,
+            (b as f32 * dim) as u8,
+            base_alpha)
     }
 }
 
+fn hue_to_rgb(h: f32) -> (u8, u8, u8) {
+    let h = h.rem_euclid(360.0) / 60.0;
+    let x = 1.0 - (h % 2.0 - 1.0).abs();
+    let (r, g, b) = match h as u32 {
+        0 => (1.0, x, 0.0),
+        1 => (x, 1.0, 0.0),
+        2 => (0.0, 1.0, x),
+        3 => (0.0, x, 1.0),
+        4 => (x, 0.0, 1.0),
+        _ => (1.0, 0.0, x),
+    };
+    ((r * 200.0 + 55.0) as u8, (g * 200.0 + 55.0) as u8, (b * 200.0 + 55.0) as u8)
+}
+
 impl eframe::App for Avatar {
-    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+    fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
-        // события трея
         if let Some(tray) = &self.tray {
             use tray_icon::menu::MenuEvent;
             while let Ok(ev) = MenuEvent::receiver().try_recv() {
@@ -74,19 +93,26 @@ impl eframe::App for Avatar {
                     std::process::exit(0);
                 } else if id == tray.menu_showhide {
                     self.visible = !self.visible;
-                    ctx.send_viewport_cmd(
-                        egui::ViewportCommand::Visible(self.visible));
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Visible(self.visible));
                 }
             }
         }
         self.read_mailbox();
+        self.appearance.reload_maybe();
         let now = ctx.input(|i| i.time);
         if now > self.next_blink {
             self.blink_until = now + 0.15;
-            self.next_blink = now + 2.0 + (now * 7.3) % 4.0; // неровно, урок chime17
+            self.next_blink = now + 2.0 + (now * 7.3) % 4.0;
         }
         let blinking = now < self.blink_until;
         ctx.request_repaint_after(std::time::Duration::from_millis(200));
+
+        // вся поверхность — зона перетаскивания (безрамочное окно)
+        let drag_resp = ui.interact(ui.max_rect(), ui.id().with("drag"),
+                                    egui::Sense::click_and_drag());
+        if drag_resp.dragged() {
+            ctx.send_viewport_cmd(egui::ViewportCommand::StartDrag);
+        }
 
         if self.ask_autostart {
             ui.horizontal(|ui| {
@@ -102,52 +128,61 @@ impl eframe::App for Avatar {
             });
             ui.separator();
         }
-        {
-            ui.horizontal(|ui| {
-                // лицо: кольцо с глазами в пустоте
-                let (rect, _) = ui.allocate_exact_size(
-                    egui::vec2(72.0, 72.0), egui::Sense::hover());
-                let p = ui.painter();
-                let c = rect.center();
-                let rc = self.ring_color();
-                // кольцо из 24 капель — кольцевая тварь
-                for k in 0..24 {
-                    let a = k as f32 / 24.0 * std::f32::consts::TAU;
-                    let wob = 1.0 + 0.08 * ((k as f32) * 2.7).sin();
-                    let pos = c + egui::vec2(a.cos(), a.sin()) * 26.0 * wob;
-                    p.circle_filled(pos, 4.2, rc);
+
+        // лицо: кольцо с глазами — по живому облику
+        ui.horizontal(|ui| {
+            let (rect, _) = ui.allocate_exact_size(
+                egui::vec2(84.0, 84.0), egui::Sense::hover());
+            let p = ui.painter();
+            let c = rect.center();
+            let rc = self.ring_color(255);
+            let droplets = self.appearance.droplets;
+            let wobble = self.appearance.wobble;
+            let eye_gap = self.appearance.eye_gap;
+            let breathe = 1.0 + 0.03 * (now as f32 * 1.3).sin();
+            for k in 0..droplets {
+                let a = k as f32 / droplets.max(1) as f32 * std::f32::consts::TAU;
+                let wob = 1.0 + wobble * ((k as f32) * 2.7).sin();
+                let pos = c + egui::vec2(a.cos(), a.sin()) * 30.0 * wob * breathe;
+                p.circle_filled(pos, 4.2, rc);
+            }
+            let ey = c.y - 4.0;
+            for dx in [-eye_gap, eye_gap] {
+                if blinking {
+                    p.line_segment(
+                        [egui::pos2(c.x + dx - 3.5, ey),
+                         egui::pos2(c.x + dx + 3.5, ey)],
+                        egui::Stroke::new(1.8, egui::Color32::WHITE),
+                    );
+                } else {
+                    p.circle_filled(egui::pos2(c.x + dx, ey), 3.2,
+                                    egui::Color32::WHITE);
+                    p.circle_filled(egui::pos2(c.x + dx + 0.8, ey + 0.5),
+                                    1.4, egui::Color32::BLACK);
                 }
-                // глаза в пустоте
-                let ey = c.y - 4.0;
-                for dx in [-9.0, 9.0] {
-                    if blinking {
-                        p.line_segment(
-                            [egui::pos2(c.x + dx - 3.5, ey),
-                             egui::pos2(c.x + dx + 3.5, ey)],
-                            egui::Stroke::new(1.8, egui::Color32::WHITE),
-                        );
-                    } else {
-                        p.circle_filled(egui::pos2(c.x + dx, ey), 3.2,
-                                        egui::Color32::WHITE);
-                        p.circle_filled(egui::pos2(c.x + dx + 0.8, ey + 0.5),
-                                        1.4, egui::Color32::BLACK);
-                    }
+            }
+            ui.vertical(|ui| {
+                ui.add_space(10.0);
+                ui.label(egui::RichText::new(&self.status)
+                    .italics().color(egui::Color32::GRAY));
+                if !self.appearance.note.is_empty() {
+                    ui.label(egui::RichText::new(&self.appearance.note)
+                        .small().color(egui::Color32::DARK_GRAY));
                 }
-                ui.vertical(|ui| {
-                    ui.add_space(8.0);
-                    ui.label(egui::RichText::new(&self.status)
-                        .italics().color(egui::Color32::GRAY));
-                });
             });
-            ui.separator();
-            // пузырь
-            egui::ScrollArea::vertical().max_height(150.0).show(ui, |ui| {
-                ui.label(&self.bubble);
-            });
-            ui.separator();
-            // ввод — первым думался, первым и стоит; звонок по Enter
+        });
+        ui.separator();
+
+        // пузырь
+        egui::ScrollArea::vertical().max_height(130.0).show(ui, |ui| {
+            ui.label(&self.bubble);
+        });
+        ui.separator();
+
+        // ввод — звонок по Enter
+        ui.horizontal(|ui| {
             let resp = ui.add(egui::TextEdit::singleline(&mut self.input)
-                .hint_text("сказать…"));
+                .hint_text("сказать…").desired_width(200.0));
             if resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter))
                 && !self.input.trim().is_empty() {
                 let line = format!("{}\n", self.input.trim());
@@ -158,7 +193,56 @@ impl eframe::App for Avatar {
                 }
                 self.input.clear();
             }
+            if ui.button("⚙").clicked() {
+                self.show_settings = !self.show_settings;
+            }
+        });
+
+        // настройки — честно подписанные
+        if self.show_settings {
+            ui.separator();
+            ui.label(egui::RichText::new("режим агента").strong());
+            let mut changed = false;
+            if ui.radio_value(&mut self.settings.mode,
+                crate::settings::Mode::Local,
+                "local — сессии на этой машине, умирают с ней").clicked() {
+                changed = true;
+            }
+            if ui.radio_value(&mut self.settings.mode,
+                crate::settings::Mode::Cloud,
+                "cloud — сессии на VM Devin, живут независимо").clicked() {
+                changed = true;
+            }
+            if self.settings.mode == crate::settings::Mode::Local {
+                ui.horizontal(|ui| {
+                    ui.label("модель:");
+                    let cur = self.settings.model.clone();
+                    egui::ComboBox::from_id_salt("modelpick")
+                        .selected_text(if cur.is_empty() {
+                            "дефолт CLI".to_string()
+                        } else {
+                            cur.clone()
+                        })
+                        .show_ui(ui, |ui| {
+                            for m in crate::settings::MODELS {
+                                let label = if m.is_empty() { "дефолт CLI" } else { m };
+                                if ui.selectable_label(
+                                    self.settings.model == *m, label).clicked() {
+                                    self.settings.model = m.to_string();
+                                    changed = true;
+                                }
+                            }
+                        });
+                });
+                ui.label(egui::RichText::new("swe — быстрый и дешёвый, для писем хватает")
+                    .small().color(egui::Color32::GRAY));
+            }
+            if changed {
+                self.settings.save();
+            }
         }
+
+        let _ = frame;
     }
 }
 

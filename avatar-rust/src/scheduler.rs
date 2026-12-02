@@ -125,7 +125,7 @@ impl Debounce {
 }
 
 /// Пробуждение: devin -p с промптом, stdout в файл, лок с pid.
-pub fn wake(cli: &Path, mailbox: &Mailbox, workdir: &Path, prompt_file: &Path) {
+pub fn wake(cli: &Path, mailbox: &Mailbox, workdir: &Path, prompt_file: &Path, settings: &crate::settings::Settings) {
     let stamp = chrono_stamp();
     let out_path = mailbox.dir.join(format!("../wakes/wake-{stamp}.out.txt"));
     fs::create_dir_all(out_path.parent().unwrap()).ok();
@@ -137,7 +137,12 @@ pub fn wake(cli: &Path, mailbox: &Mailbox, workdir: &Path, prompt_file: &Path) {
         Err(_) => return,
     };
     let mut cmd = Command::new(cli);
-    cmd.args(["-p", "--respect-workspace-trust", "false", "--", &prompt])
+    let mut args = settings.wake_args();
+    args.push("--respect-workspace-trust".to_string());
+    args.push("false".to_string());
+    args.push("--".to_string());
+    args.push(prompt.clone());
+    cmd.args(&args)
         .current_dir(workdir)
         .stdout(out.try_clone().unwrap())
         .stderr(out)
