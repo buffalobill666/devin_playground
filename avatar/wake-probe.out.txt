@@ -230,3 +230,5 @@ The unbounded backtracking hangs on failures again. Adding a node budget to make
 Webfetch is off the table — using search snippets for the exact theorem statement.
 
 The theorem is subtler than my implementation: T1+T2 ⇒ A tiles **some** Z_M, not necessarily Z_72 (e.g. {0,44} tiles Z_88, not Z_72). CM is a generator-side condition, not a Z_72-membership test. So for the Z_72 check I need bounded exact cover — but only on aperiodic, size-valid candidates (few). Patching `partners` with a node budget and updating main.
+
+Still running — bounded partners × thousands of candidates is heavy. Kill, add progress + prioritize large |A| (small complement → fast solves), lower budget.

@@ -264,16 +264,22 @@ def main():
     # (T1+T2 гарантируют плитку НЕКОТОРОГО Z_M, не Z_72 —
     #  ловушка найдена на {0,44}: CM-пасс, но не тайлит 72)
     div72 = set(divisors(N))
-    vuza, tilers, aper_noB, cm_pass = [], 0, 0, 0
-    for q, recipe in cands.items():
+    vuza, tilers, aper_noB, cm_pass, aper_tot = [], 0, 0, 0, 0
+    # крупные A решаются быстрее (|B|=72/|A| мало) — сначала они
+    items = sorted(cands.items(),
+                   key=lambda kv: -sum(kv[0]))
+    for idx, (q, recipe) in enumerate(items):
         A = to_set(list(q))
         if len(A) not in div72:
             continue
         if min_period(A) is not None:
             continue
+        aper_tot += 1
+        if aper_tot % 25 == 0:
+            print(f'  ...aper {aper_tot}, vuza {len(vuza)}', flush=True)
         if cm_tiles(A):
             cm_pass += 1
-        ps = partners(A, cap=216)
+        ps = partners(A, cap=216, budget=80000)
         if not ps:
             continue
         tilers += 1
