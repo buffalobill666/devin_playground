@@ -10,6 +10,8 @@ use std::fs;
 use std::path::PathBuf;
 
 pub struct Avatar {
+    pub tray: Option<crate::tray::Tray>,
+    pub visible: bool,
     mailbox: PathBuf,
     input: String,
     bubble: String,
@@ -21,6 +23,8 @@ pub struct Avatar {
 impl Avatar {
     pub fn new(mailbox: PathBuf) -> Self {
         Avatar {
+            tray: None,
+            visible: true,
             mailbox,
             input: String::new(),
             bubble: String::new(),
@@ -58,6 +62,20 @@ impl Avatar {
 impl eframe::App for Avatar {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
+        // события трея
+        if let Some(tray) = &self.tray {
+            use tray_icon::menu::MenuEvent;
+            while let Ok(ev) = MenuEvent::receiver().try_recv() {
+                let id = ev.id.0.clone();
+                if id == tray.menu_quit {
+                    std::process::exit(0);
+                } else if id == tray.menu_showhide {
+                    self.visible = !self.visible;
+                    ctx.send_viewport_cmd(
+                        egui::ViewportCommand::Visible(self.visible));
+                }
+            }
+        }
         self.read_mailbox();
         let now = ctx.input(|i| i.time);
         if now > self.next_blink {

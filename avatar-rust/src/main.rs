@@ -2,6 +2,7 @@
 //! Стадия 1: детект CLI. Нет CLI — вежливое сообщение и выход.
 
 mod scheduler;
+mod tray;
 mod widget;
 
 use std::path::PathBuf;
@@ -99,8 +100,11 @@ fn main() {
                         .with_always_on_top(),
                     ..Default::default()
                 };
-                eframe::run_native("devin-avatar", opts, Box::new(|_cc| {
-                    Ok(Box::new(widget::Avatar::new(mailbox)))
+                let tray = tray::build();
+                eframe::run_native("devin-avatar", opts, Box::new(move |_cc| {
+                    let mut av = widget::Avatar::new(mailbox);
+                    av.tray = tray;
+                    Ok(Box::new(av))
                 })).ok();
             } else {
                 println!("аутентификация: credentials.toml НЕ найден —");
