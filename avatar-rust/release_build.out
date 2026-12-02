@@ -1,0 +1,11 @@
+   Compiling devin-avatar v0.1.0 (F:\DEVIN_PLAYGROUND\avatar-rust)
+warning: use of deprecated method `eframe::egui::Ui::id`: Renamed to `Ui::scope_id`
+   --> src\widget.rs:111:55
+    |
+111 |         let drag_resp = ui.interact(ui.max_rect(), ui.id().with("drag"),
+    |                                                       ^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `devin-avatar` (bin "devin-avatar") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 1m 52s

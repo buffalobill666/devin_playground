@@ -21,10 +21,14 @@ pub struct Avatar {
     settings: crate::settings::Settings,
     show_settings: bool,
     appearance: crate::appearance::Appearance,
+    cli: PathBuf,
+    models: Vec<(String, String)>,
+    models_refreshing: bool,
+    models_count_msg: String,
 }
 
 impl Avatar {
-    pub fn new(mailbox: PathBuf) -> Self {
+    pub fn new(mailbox: PathBuf, cli: PathBuf) -> Self {
         let marker = mailbox.join("autostart_decided.txt");
         Avatar {
             tray: None,
@@ -39,6 +43,10 @@ impl Avatar {
             settings: crate::settings::Settings::load(),
             show_settings: false,
             appearance: crate::appearance::Appearance::new(),
+            cli,
+            models: crate::models::load_cached(),
+            models_refreshing: false,
+            models_count_msg: String::new(),
         }
     }
 
@@ -224,18 +232,58 @@ impl eframe::App for Avatar {
                             cur.clone()
                         })
                         .show_ui(ui, |ui| {
-                            for m in crate::settings::MODELS {
-                                let label = if m.is_empty() { "дефолт CLI" } else { m };
+                            if ui.selectable_label(
+                                self.settings.model.is_empty(),
+                                "дефолт CLI").clicked() {
+                                self.settings.model = String::new();
+                                changed = true;
+                            }
+                            for (id, label) in self.models.clone() {
+                                if self.settings.free_only
+                                    && !label.contains("· free") {
+                                    continue;
+                                }
+                                let text = format!("{id} — {label}");
                                 if ui.selectable_label(
-                                    self.settings.model == *m, label).clicked() {
-                                    self.settings.model = m.to_string();
+                                    self.settings.model == id, text).clicked() {
+                                    self.settings.model = id.clone();
                                     changed = true;
                                 }
                             }
                         });
                 });
-                ui.label(egui::RichText::new("swe — быстрый и дешёвый, для писем хватает")
-                    .small().color(egui::Color32::GRAY));
+                if ui.checkbox(&mut self.settings.free_only,
+                    "только free модели").clicked() {
+                    changed = true;
+                }
+                ui.horizontal(|ui| {
+                    let refreshing = self.models_refreshing;
+                    let label = if refreshing { "опрашиваю CLI…" } else { "обновить список" };
+                    if ui.add_enabled(!refreshing, egui::Button::new(label)).clicked() {
+                        self.models_refreshing = true;
+                        let cli = self.cli.clone();
+                        std::thread::spawn(move || {
+                            crate::models::refresh(&cli);
+                        });
+                    }
+                    if !self.models_count_msg.is_empty() {
+                        ui.label(egui::RichText::new(&self.models_count_msg)
+                            .small().color(egui::Color32::GRAY));
+                    }
+                });
+                // подхват результата фонового опроса
+                if self.models_refreshing {
+                    let m = crate::models::load_cached();
+                    if !m.is_empty() {
+                        self.models_count_msg = format!("{} моделей в кеше", m.len());
+                        self.models = m;
+                        self.models_refreshing = false;
+                    }
+                }
+                if self.models.is_empty() {
+                    ui.label(egui::RichText::new("список пуст — нажми «обновить список»")
+                        .small().color(egui::Color32::GRAY));
+                }
             }
             if changed {
                 self.settings.save();

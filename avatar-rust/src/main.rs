@@ -2,6 +2,7 @@
 //! Стадия 1: детект CLI. Нет CLI — вежливое сообщение и выход.
 
 mod appearance;
+mod models;
 mod permcheck;
 mod settings;
 mod scheduler;
@@ -115,7 +116,7 @@ fn main() {
                 };
                 let tray = tray::build();
                 eframe::run_native("devin-avatar", opts, Box::new(move |_cc| {
-                    let mut av = widget::Avatar::new(mailbox);
+                    let mut av = widget::Avatar::new(mailbox, cli.clone());
                     av.tray = tray;
                     Ok(Box::new(av))
                 })).ok();

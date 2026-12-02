@@ -13,6 +13,7 @@ pub enum Mode {
 pub struct Settings {
     pub mode: Mode,
     pub model: String, // пусто = дефолт CLI
+    pub free_only: bool,
 }
 
 pub const MODELS: &[&str] = &[
@@ -32,7 +33,7 @@ fn path() -> PathBuf {
 
 impl Settings {
     pub fn load() -> Self {
-        let mut s = Settings { mode: Mode::Local, model: String::new() };
+        let mut s = Settings { mode: Mode::Local, model: String::new(), free_only: false };
         if let Ok(text) = std::fs::read_to_string(path()) {
             for line in text.lines() {
                 if let Some((k, v)) = line.split_once('=') {
@@ -41,6 +42,7 @@ impl Settings {
                             s.mode = if v.trim() == "cloud" { Mode::Cloud } else { Mode::Local };
                         }
                         "model" => s.model = v.trim().to_string(),
+                        "free_only" => s.free_only = v.trim() == "1",
                         _ => {}
                     }
                 }
