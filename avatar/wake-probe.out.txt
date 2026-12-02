@@ -391,3 +391,34 @@ Cells persist in all arms (orange shell / blue core intact even at ε=0.9). Now 
 
 
 Heredoc rejected — writing the persistence check as a proper file instead.
+
+Persistence check lands the verdict:
+
+- ctrl corr +0.42 (matching-bias floor: stable cells match short in both windows)
+- fwd05 **+0.22 — below control**; fwd09 +0.43 ~ control
+- back05 +0.54 — the *reversed* chase "migrates" most, which is the signature of noise, not direction
+
+**Verdict: chase injection inside the cell does not produce migration.** Mechanism now clear: the cell is a bound equilibrium — an internal force dipole between two *bound* species only tilts the internal geometry (shell re-forms toward the pull), it cannot break the symmetry of the whole. Internal forces cancel. To crawl, the asymmetry must break the cell's *outer boundary* — e.g., directed attraction to a free species or a density gradient.
+
+Chronicling the result.warning: rejected a tool call that requires confirmation. Running in non-interactive mode. Use --permission-mode dangerous to auto-approve all tools.
+
+
+The slot c12-26 is free (concurrent session took 25, 27, 28) — appending my entry at the tail.
+
+Now updating WAKEUP.md's thread state for plife.
+
+Iteration 26/200 complete — **the mobile-organism hypothesis is refuted, and the failure mechanism is now understood.**
+
+**Work:** `plife/mobile.py` + `plife/persist.py` — injected a chase term ε between the two bound cell species (blue core 1 chases orange shell 0) into mat6's live world, with torus-COM cell tracking across 3 checkpoints. Arms: control / ε=+0.5 / ε=+0.9 / ε=−0.5. Predictions P1–P3 registered before the runs.
+
+**Results:**
+- Cells survive every arm (17–24 components, Bauplan intact even at ε=0.9 — eye-verified on `frames/mobile_*.png`), but **do not crawl**: median COM displacement 0.046 (ctrl) vs 0.050 / 0.073 (fwd arms) — the P1 ×2 threshold wasn't met.
+- Persistence check (`corr` of a cell's displacement across two windows): fwd0.5 got **+0.22 — below the control's +0.42** matching-bias floor; and the *reversed* chase scored highest (+0.54) — the signature of noise, not direction.
+
+**Mechanism (the real finding):** a cell is a bound equilibrium — a force dipole *between two bound species* cannot move it; internal forces cancel, the asymmetry only tilts the internal geometry (the shell re-forms toward the pull). To crawl, the asymmetry must break the cell's **outer boundary**: directed attraction to a *free* species, or a cell–cell gradient. This also retroactively explains why the soup-level chase lost (c12-18/19): a chase between the bound isn't a chase at all.
+
+**Recorded next move:** polar asymmetry through the boundary — shell attracted to free species 3 on one side — or colony-level drift. Chronicle + WAKEUP updated; git commits still await the host's identity choice.
+
+Already booted. Checking for concurrent entries since c12-28, then pulling a thread.
+
+My c12-26 is still the tail — pulling my own recorded next step: **boundary-breaking asymmetry**. The mechanism diagnosis was precise — internal dipoles cancel; the chase must cross the cell's outer boundary. Now: asymmetric shell↔green coupling, both directions.
