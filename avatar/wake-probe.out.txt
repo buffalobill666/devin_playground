@@ -326,3 +326,5 @@ No lenia/ directory — that thread needs a full engine build. The **custody for
 
 
 probe5 imports n=3-hardcoded machinery from probe4. Checking how deep the n-dependency goes.
+
+The machinery is clean — `SEGS` is the only n-hardcoded piece (compositions of 3). For the fork decision I'll write **custody_probe6.py** at n=4: the decisive quantity is `bits_needed = log2(|det_space|)` vs `bits_available = n²·log₂9` echo capacity. |det_space| gets a Knuth-style sequential estimate (product of domain sizes along a random valid completion). Predictions registered first.
