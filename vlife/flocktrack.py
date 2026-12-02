@@ -31,8 +31,12 @@ cfg['p_birth'] = 0.0
 cfg['snap_path'] = 'flock_snaps.npz'
 cfg['verbose'] = True
 
-print('run started', flush=True)
-frames, cm_path, xyz = engine.run(cfg, seed=5)
+import os
+if os.path.exists('flock_snaps.npz'):
+    print('npz есть — прогон пропущен', flush=True)
+else:
+    print('run started', flush=True)
+    engine.run(cfg, seed=5)
 print('run done, tracking', flush=True)
 
 z = np.load('flock_snaps.npz', allow_pickle=True)
@@ -46,7 +50,9 @@ prev = None
 track = []
 alive = 0
 for s in snaps:
-    px, py, th = s[0], s[1], s[2]
+    px = np.asarray(s[0], dtype=float)
+    py = np.asarray(s[1], dtype=float)
+    th = np.asarray(s[2], dtype=float)
     cl = label_clusters(px, py, L, LINK)
     cl = [c for c in cl if len(c[1]) >= MIN]
     if not cl:
