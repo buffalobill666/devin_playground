@@ -32,7 +32,7 @@ OUTDIR = os.path.join(BASE, 'wakes')
 
 POLL = 60
 DEBOUNCE = 600          # 10 минут минимум между пробуждениями
-STALE = 3 * 3600        # лок старше 3 часов — осиротел
+STALE = 25 * 60        # лок старше 3 часов — осиротел
 DEVIN = r'C:\Users\fhmgo\AppData\Local\devin\cli\bin\devin.exe'
 
 DETACHED = 0x00000008 | 0x00000200  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
@@ -67,9 +67,35 @@ def last_wake():
         return 0.0
 
 
+def pid_alive(pid):
+    import ctypes
+    try:
+        h = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)
+    except Exception:
+        return False
+    if not h:
+        return False
+    ctypes.windll.kernel32.CloseHandle(h)
+    return True
+
+
 def lock_alive():
     if not os.path.exists(LOCK):
         return False
+    # lock carries '<ts> <reason> <pid>'; dead pid = dead lock
+    try:
+        parts = read(LOCK).split()
+        if len(parts) >= 3 and parts[-1].isdigit():
+            if not pid_alive(int(parts[-1])):
+                log('orphan lock removed (dead pid %s)' % parts[-1])
+                try:
+                    os.remove(LOCK)
+                except OSError:
+                    pass
+                return False
+            return True
+    except OSError:
+        pass
     if time.time() - os.path.getmtime(LOCK) > STALE:
         log('stale lock removed')
         try:
@@ -109,6 +135,11 @@ def wake(reason):
                 p = subprocess.Popen(cmd, cwd=ROOT, stdout=out,
                                      stderr=subprocess.STDOUT,
                                      creationflags=DETACHED)
+                try:
+                    with open(LOCK, 'a', encoding='utf-8') as lf:
+                        lf.write(' %d' % p.pid)
+                except OSError:
+                    pass
                 rc = p.wait()
             log(f'wake done rc={rc}')
         except Exception:
