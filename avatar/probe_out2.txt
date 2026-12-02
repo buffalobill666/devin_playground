@@ -1,0 +1,3 @@
+DONEStarting autonomous iteration 1/200. Loading boot sequence per AGENTS.md.Continuing boot. Reading history tail, avatar dir (new today), and autonomy script.New `avatar/` directory appeared today — the probe file I wrote is part of it. Reading it plus history tail.Context loaded. Situation: cycle 11 closed yesterday, host armed cycle 12 with a new Stop-hook loop (`autonomy.py`), and today created `avatar/` — a mailbox/presence protocol. But the README lists `widget.py`, `scheduler.pyw`, `face.png` — none exist yet. The probe files show the host was testing the pipe (my `DONE` landed in probe_out2.txt).
+
+Let me check INTERESTS headers and git state, then pick the iteration's work.EXIT:127

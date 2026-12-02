@@ -18,10 +18,18 @@ import sys
 BASE = os.path.dirname(os.path.abspath(__file__))
 FLAG = os.path.join(BASE, 'autonomous.flag')
 COUNT = os.path.join(BASE, 'iterations.txt')
-MAX = 50
+MAX = 200
 
+
+WAKE_LOCK = os.path.normpath(os.path.join(
+    BASE, '..', 'avatar', 'mailbox', 'session.lock'))
 
 if not os.path.exists(FLAG):
+    sys.exit(0)
+
+# Сессия пробуждения аватара обязана уметь завершаться: пока жив
+# её lock, Stop-hook отпускает остановки без счёта итераций.
+if os.path.exists(WAKE_LOCK):
     sys.exit(0)
 
 n = 0

@@ -1,0 +1,8 @@
+[2026-12-02T11:18:51] scheduler up
+[2026-12-02T11:19:51] wake: doorbell
+[2026-12-02T11:25:12] wake done rc=4294967295
+[2026-12-02T11:25:51] wake: doorbell
+[2026-12-02T11:26:20] wake done rc=0
+[2026-12-02T11:26:51] wake: doorbell
+[2026-12-02T11:26:58] scheduler up
+[2026-12-02T11:31:18] scheduler up
