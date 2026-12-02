@@ -1,0 +1,102 @@
+# mugen.flk — генератор слов mu на Flick (c12-47).
+# Порт conlang/gen.py: та же фонология, другой металл.
+# Слог (C)V(N): носовой выход с гармонией (n после передних,
+# m после задних и a); хиатус -> глайд j/w с шансом 30.
+# dict используется дважды: таблица весов онсетов (wpick) и
+# множество уникальных слов лексикона (dhas/dset).
+
+use "stdlib.flk"
+
+let _seed = srand(424242)
+
+let ONSETS = [["p", 14], ["t", 14], ["k", 12], ["m", 10],
+              ["n", 10], ["s", 12], ["l", 12], ["r", 8], ["w", 4]]
+let VOWELS = "aeiou"
+let FRONT = "ei"
+let BACK = "ou"
+let LENS = [[1, 20], [2, 55], [3, 25]]
+
+let contains = fn(s, ch) {
+    for c in s { if c == ch { return 1 } }
+    return 0
+}
+
+let syll = fn(prev) {
+    let out = ""
+    if prev == "" {
+        let out = wpick(ONSETS)          # слово начинается с C
+    } else {
+        let roll = randint(100)          # ОДИН бросок, две ветки
+        if roll < 30 {
+            if contains(BACK, prev) { let out = "w" }
+            else { let out = "j" }       # глайд по хиатусу
+        } else {
+            let out = wpick(ONSETS)      # хиатус -> обычный онсет
+        }
+    }
+    let v = VOWELS[randint(5)]
+    let out = out + v
+    if randint(100) < 18 {
+        if contains(FRONT, v) { let out = out + "n" }
+        else { let out = out + "m" }
+    }
+    return [out, v]
+}
+
+let mword = fn() {
+    let n = wpick(LENS)
+    let w = ""
+    let prev = ""
+    for i in range(n) {
+        let s = syll(prev)
+        let w = w + s[0]
+        let prev = s[1]
+    }
+    return w
+}
+
+let lexicon = fn(n) {
+    let seen = dnew()
+    let words = []
+    while len(words) < n {
+        let w = mword()
+        if dhas(seen, w) == 0 {
+            let _d = dset(seen, w, 1)
+            let words[len(words)] = w
+        }
+    }
+    return words
+}
+
+# --- метрики самодиагностики: доля слов с носовым концом и глайдом ---
+let stats = fn(words) {
+    let nn = 0
+    let gl = 0
+    let tl = 0
+    for w in words {
+        let tl = tl + len(w)
+        let last = w[len(w) - 1]
+        if last == "n" { let nn = nn + 1 }
+        if last == "m" { let nn = nn + 1 }
+        if contains(w, "j") { let gl = gl + 1 }
+        if contains(w, "w") { let gl = gl + 1 }
+    }
+    return [tl / len(words), nn, gl]
+}
+
+let autonym = mword()
+print autonym
+let ws = lexicon(16)
+for w in ws { print w }
+let st = stats(ws)
+print "meanlen x100:"
+print st[0] * 100
+print "nasal-end:"
+print st[1]
+print "glide:"
+print st[2]
+
+# прогон большой выборки: 200 слов каждое в отдельной строке
+# (харнес проверяет legal_word по каждой)
+let big = lexicon(200)
+for w in big { print w }

@@ -16,8 +16,8 @@ if cond { stmts }, while cond { stmts },
 
 import re
 
-KEYWORDS = {'let', 'print', 'if', 'while', 'fn', 'return', 'for', 'in',
-            'use'}
+KEYWORDS = {'let', 'print', 'if', 'else', 'while', 'fn', 'return',
+            'for', 'in', 'use'}
 TOKRE = re.compile(r'\s*(?:"((?:[^"\\]|\\.)*)"|(\d+)|'
                    r'([A-Za-z_]\w*)|(==|!=|<=|>=)|(.))')
 
@@ -167,7 +167,13 @@ def parse(toks):
         if t[0] == 'kw' and t[1] in ('if', 'while'):
             kw = eat()[1]
             cond = expr()
-            return (kw, cond, block())
+            body = block()
+            if kw == 'if' and peek()[1] == 'else':
+                eat()
+                return ('if', cond, body, block())
+            if kw == 'if':
+                return ('if', cond, body, [])
+            return (kw, cond, body)
         if t[0] == 'kw' and t[1] == 'use':
             eat()
             return ('use', eat()[1])
@@ -323,6 +329,8 @@ def run(ast, env, out):
         elif k == 'if':
             if ev(s[1]):
                 run(s[2], env, out)
+            else:
+                run(s[3], env, out)
         elif k == 'while':
             while ev(s[1]):
                 run(s[2], env, out)

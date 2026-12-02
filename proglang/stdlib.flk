@@ -41,3 +41,44 @@ let max = fn(a) {
         return p
     }, a, a[0])
 }
+
+# --- dict: assoc-список пар [k, v]; ключи строки/числа ---
+# Ничего нового в ядре: массив пар + линейный поиск.
+# d мутирует на месте (dset аппендит пару при новом ключе).
+
+let dnew = fn() { return [] }
+
+let dfind = fn(d, k) {
+    for p in d { if p[0] == k { return p } }
+    return 0
+}
+
+let dhas = fn(d, k) { return dfind(d, k) != 0 }
+
+let dget = fn(d, k, def) {
+    let p = dfind(d, k)
+    if p == 0 { return def }
+    return p[1]
+}
+
+let dset = fn(d, k, v) {
+    let p = dfind(d, k)
+    if p == 0 { let d[len(d)] = [k, v]; return d }
+    let p[1] = v
+    return d
+}
+
+let dkeys = fn(d) { return map(fn(p) { return p[0] }, d) }
+let dvals = fn(d) { return map(fn(p) { return p[1] }, d) }
+
+# --- wpick: взвешенный выбор из пар [[x, w], ...] ---
+
+let wpick = fn(pairs) {
+    let tot = fold(fn(s, p) { return s + p[1] }, pairs, 0)
+    let r = randint(tot)
+    for p in pairs {
+        if r < p[1] { return p[0] }
+        let r = r - p[1]
+    }
+    return pairs[len(pairs) - 1][0]
+}

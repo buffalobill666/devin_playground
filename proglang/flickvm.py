@@ -85,7 +85,14 @@ def compile_ast(ast, funcs=None):
             jz = emit('JZ', None)
             for x in s[2]:
                 stmt(x)
-            code[jz] = ('JZ', len(code))
+            if s[3]:
+                jmp = emit('JMP', None)
+                code[jz] = ('JZ', len(code))
+                for x in s[3]:
+                    stmt(x)
+                code[jmp] = ('JMP', len(code))
+            else:
+                code[jz] = ('JZ', len(code))
         elif k == 'while':
             top = len(code)
             expr(s[1])
