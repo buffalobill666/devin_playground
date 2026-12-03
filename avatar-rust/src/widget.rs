@@ -12,6 +12,8 @@ pub struct Avatar {
     pub tray: Option<crate::tray::Tray>,
     pub visible: bool,
     pub ask_autostart: bool,
+    pub perms_missing: bool,
+    perms_msg: String,
     mailbox: PathBuf,
     input: String,
     bubble: String,
@@ -34,6 +36,8 @@ impl Avatar {
             tray: None,
             visible: true,
             ask_autostart: !marker.exists(),
+            perms_missing: false,
+            perms_msg: String::new(),
             mailbox,
             input: String::new(),
             bubble: String::new(),
@@ -120,6 +124,33 @@ impl eframe::App for Avatar {
                                     egui::Sense::click_and_drag());
         if drag_resp.dragged() {
             ctx.send_viewport_cmd(egui::ViewportCommand::StartDrag);
+        }
+
+        // стена разрешений: без Write-правила пробуждённый глух
+        if self.perms_missing || !self.perms_msg.is_empty() {
+            ui.horizontal(|ui| {
+                if self.perms_missing {
+                    ui.label("ответить не смогу: нет разрешения");
+                    if ui.button("выписать").clicked() {
+                        match crate::install::install_permissions() {
+                            Ok(_) => {
+                                self.perms_missing = false;
+                                self.perms_msg = "разрешение выписано".into();
+                            }
+                            Err(e) => self.perms_msg = e,
+                        }
+                    }
+                } else {
+                    ui.label(egui::RichText::new(&self.perms_msg).small());
+                    if ui.small_button("ок").clicked() {
+                        self.perms_msg.clear();
+                    }
+                }
+            });
+            if self.perms_missing && !self.perms_msg.is_empty() {
+                ui.label(egui::RichText::new(&self.perms_msg).small().color(egui::Color32::LIGHT_RED));
+            }
+            ui.separator();
         }
 
         if self.ask_autostart {
@@ -294,16 +325,10 @@ impl eframe::App for Avatar {
     }
 }
 
-/// автозагрузка через Run-ключ реестра, решение — маркером у ящика
+/// автозагрузка по согласию, решение — маркером у ящика
 fn autostart_set(yes: bool, mailbox: &std::path::Path) {
     if yes {
-        if let Ok(exe) = std::env::current_exe() {
-            std::process::Command::new("reg")
-                .args(["add", r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run",
-                       "/v", "DevinAvatar", "/t", "REG_SZ",
-                       "/d", &exe.to_string_lossy(), "/f"])
-                .output().ok();
-        }
+        crate::install::autostart(true);
     }
     std::fs::write(mailbox.join("autostart_decided.txt"),
                    if yes { "yes" } else { "no" }).ok();

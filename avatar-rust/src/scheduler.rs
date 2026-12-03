@@ -125,30 +125,36 @@ impl Debounce {
 }
 
 /// Пробуждение: devin -p с промптом, stdout в файл, лок с pid.
-pub fn wake(cli: &Path, mailbox: &Mailbox, workdir: &Path, prompt_file: &Path, settings: &crate::settings::Settings) {
+pub fn wake(cli: &Path, mailbox: &Mailbox, settings: &crate::settings::Settings) {
     let stamp = chrono_stamp();
     let out_path = mailbox.dir.join(format!("../wakes/wake-{stamp}.out.txt"));
     fs::create_dir_all(out_path.parent().unwrap()).ok();
-    let _ = prompt_file; // внешний шаблон больше не нужен — встроен
-    let template = include_str!("../wake_prompt_template.md");
-    let prompt = template.replace("{MAILBOX}", &mailbox.dir.to_string_lossy());
+    let prompt = settings.wake_prompt(&mailbox.dir);
     let out = match fs::File::create(&out_path) {
         Ok(f) => f,
-        Err(_) => return,
+        Err(e) => {
+            crate::log::log(&format!("wake: {} не создан: {e}", out_path.display()));
+            return;
+        }
     };
     let mut cmd = Command::new(cli);
     let mut args = settings.wake_args();
     args.push("--respect-workspace-trust".to_string());
     args.push("false".to_string());
     args.push("--".to_string());
-    args.push(prompt.clone());
+    args.push(prompt);
     cmd.args(&args)
-        .current_dir(workdir)
+        .current_dir(&settings.workdir)
         .stdout(out.try_clone().unwrap())
         .stderr(out)
         .stdin(std::process::Stdio::null());
-    if let Ok(child) = cmd.spawn() {
-        fs::write(mailbox.file("session.lock"), child.id().to_string()).ok();
+    match cmd.spawn() {
+        Ok(child) => {
+            fs::write(mailbox.file("session.lock"), child.id().to_string()).ok();
+            crate::log::log(&format!("wake: pid {} cwd {} args {:?} -> wake-{stamp}.out.txt",
+                child.id(), settings.workdir.display(), &args[..args.len() - 1]));
+        }
+        Err(e) => crate::log::log(&format!("wake: spawn не удался: {e}")),
     }
 }
 
